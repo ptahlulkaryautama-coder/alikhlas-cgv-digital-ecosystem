@@ -23,8 +23,13 @@ export default function ContactSection({ isHomepage = false }) {
       return;
     }
 
-    const text = `Assalamu'alaikum Pengurus DKM Masjid Al Ikhlas,\n\nSaya ingin menyampaikan pesan/pertanyaan:\n• Nama: ${formData.nama}\n• No. WA: ${formData.whatsapp || '-'}\n• Keperluan: ${formData.keperluan}\n\nPesan:\n${formData.pesan}`;
-    const waUrl = `https://wa.me/6281375410997?text=${encodeURIComponent(text)}`;
+    const isDonationInquiry = formData.keperluan === 'Informasi donasi dan infaq';
+    const recipientNumber = isDonationInquiry ? '62811170014' : '6281375410997';
+    const greeting = isDonationInquiry
+      ? "Assalamu'alaikum Pak Bambang S. (Bendahara DKM Masjid Al Ikhlas),"
+      : "Assalamu'alaikum Pengurus DKM Masjid Al Ikhlas,";
+    const text = `${greeting}\n\nSaya ingin menyampaikan pesan/pertanyaan:\n• Nama: ${formData.nama}\n• No. WA: ${formData.whatsapp || '-'}\n• Keperluan: ${formData.keperluan}\n\nPesan:\n${formData.pesan}`;
+    const waUrl = `https://wa.me/${recipientNumber}?text=${encodeURIComponent(text)}`;
 
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     setSubmitted(true);

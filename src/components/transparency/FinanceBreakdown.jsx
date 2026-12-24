@@ -8,9 +8,9 @@ export default function FinanceBreakdown({
   expenseItems = financeBreakdown,
   summary = publicFinanceSummary,
 }) {
-  const periodLabel = summary?.period ?? 'September 2026';
-  const totalIn = summary?.combined?.totalMasuk ?? summary?.totalIn ?? 'Rp 22.046.541';
-  const totalOut = summary?.combined?.totalKeluar ?? summary?.totalOut ?? 'Rp 23.710.000';
+  const periodLabel = summary?.period ?? 'November 2026';
+  const totalIn = summary?.combined?.totalMasuk ?? summary?.totalIn ?? 'Rp 8.155.315';
+  const totalOut = summary?.combined?.totalKeluar ?? summary?.totalOut ?? 'Rp 12.891.000';
 
   return (
     <section className="finance-breakdown-section" id="alokasi-dana" aria-labelledby="breakdown-title">

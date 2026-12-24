@@ -71,16 +71,22 @@
     font-weight: 700 !important;
   }
 
-  /* PWA Install Banner clearance above Mobile Bottom Nav */
+  /* PWA Install Banner & Floating Pill clearance above Mobile Bottom Nav */
   .pwa-install-banner {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 14px !important;
-    right: 14px !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
     width: auto !important;
     max-width: none !important;
     padding: 12px 14px !important;
     gap: 8px !important;
-    z-index: 55 !important;
+    z-index: 65 !important;
+  }
+
+  .pwa-floating-btn {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+    z-index: 58 !important;
   }
 
   .pwa-app-icon {
@@ -96,7 +102,8 @@
     font-size: 0.75rem !important;
   }
 
-  .pwa-install-actions .button {
+  .pwa-install-actions .pwa-btn-dismiss,
+  .pwa-install-actions .pwa-btn-install {
     min-height: 36px !important;
     padding: 0.4rem 0.8rem !important;
     font-size: 11px !important;
@@ -389,6 +396,28 @@
     font-size: 13.5px !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
+  }
+
+  .mobile-menu-install-btn {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    color: #f3d082;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mobile-menu-install-btn:active {
+    background: rgba(212, 175, 55, 0.25);
+    transform: scale(0.98);
   }
 
   .mobile-menu-wa-btn {
@@ -1078,6 +1107,7 @@
     color: #556b5e !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
     margin-bottom: 8px !important;
@@ -1141,6 +1171,7 @@
     color: #556b5e !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
@@ -1492,6 +1523,7 @@
     line-height: 1.45 !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
@@ -1535,6 +1567,7 @@
     margin: 2px 0 2px 0 !important;
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }

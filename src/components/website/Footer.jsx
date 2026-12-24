@@ -28,6 +28,13 @@ export default function Footer() {
           <div>
             <strong>Infaq dan Akses</strong>
             <Link to="/donasi">Rekening BSI dan QRIS</Link>
+            <a
+              href="https://wa.me/62811170014?text=Assalamu'alaikum%20Pak%20Bambang%20S.%2C%20saya%20ingin%20konfirmasi%20infaq%2Fdonasi%20Masjid%20Al%20Ikhlas%20CGV."
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Konfirmasi Infaq (Bambang S.)
+            </a>
             <Link to="/transparansi">Status Verifikasi Kas</Link>
             <Link to="/login">Portal Pengurus</Link>
           </div>
@@ -41,12 +48,23 @@ export default function Footer() {
           </div>
         </div>
       </Container>
-      <Container className="footer-bottom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+      <Container className="footer-bottom" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', paddingBottom: '88px' }}>
         <span>
           © {new Date().getFullYear()} DKM Masjid Al Ikhlas Cipta Greenville Batam.
         </span>
         <span style={{ color: 'rgba(255, 255, 255, 0.55)', fontSize: '13px', fontWeight: 600 }}>
           Bank Syariah Indonesia (BSI) 1500600069 · a.n Masjid Al Ikhlas CGV
+        </span>
+        <span style={{ color: 'rgba(255, 255, 255, 0.65)', fontSize: '13px' }}>
+          Made by{' '}
+          <a
+            href="https://ahlulfirdaus.com"
+            target="_blank"
+            rel="noopener"
+            style={{ color: '#c9a55a', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            ahlulfirdaus.com
+          </a>
         </span>
       </Container>
     </footer>

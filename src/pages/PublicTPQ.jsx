@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Header from '../components/website/Header.jsx';
 import Footer from '../components/website/Footer.jsx';
 import Container from '../components/common/Container.jsx';
@@ -6,9 +6,12 @@ import Button from '../components/common/Button.jsx';
 import TPQOrganizationChart from '../components/tpq/TPQOrganizationChart.jsx';
 import TPQFacultyCards from '../components/tpq/TPQFacultyCards.jsx';
 import { tpqRepository } from '../repositories/tpqRepository.js';
+import { agendaMediaMap, tpqRaportIntro } from '../data/agendaMedia.js';
 import '../styles/tpqPublic.css';
 
 export default function PublicTPQ() {
+  const [isPosterZoomed, setIsPosterZoomed] = useState(false);
+  const raportMedia = agendaMediaMap['4'];
   const {
     portalInfo: TPQ_PORTAL_INFO,
     classes: CLASS_GROUPS,
@@ -149,6 +152,90 @@ export default function PublicTPQ() {
           </div>
         </Container>
       </section>
+
+      {/* ── 2b. Santri Prestasi & Dokumentasi Pembagian Raport ── */}
+      <section id="santri-prestasi" className="tpq-section" style={{ background: '#f7f5ef' }} aria-labelledby="prestasi-title">
+        <Container size="xl">
+          <div className="tpq-section-header">
+            <p className="tpq-section-kicker">Apresiasi &amp; Promosi TPQ</p>
+            <h2 id="prestasi-title" className="tpq-section-title">
+              🏆 Santri Prestasi &amp; Pembagian Raport
+            </h2>
+            <p className="tpq-section-desc">
+              Apresiasi santri berprestasi dari 7 kelas TPQ Al Mardhotillah beserta dokumentasi silaturahmi pembagian raport Semester Ganjil 1447H / 2026M.
+            </p>
+          </div>
+
+          <div className="tpq-promo-grid">
+            <div className="tpq-promo-card">
+              <div className="tpq-promo-head">
+                <strong>🏆 Poster Santri Prestasi (7 Kelas)</strong>
+                <span>Klik poster untuk memperbesar</span>
+              </div>
+              <button
+                type="button"
+                className="tpq-promo-poster-btn"
+                onClick={() => setIsPosterZoomed(true)}
+                aria-label="Perbesar poster Santri Prestasi TPQ Al Mardhotillah"
+              >
+                <img
+                  src={raportMedia.prestasiPosterSrc}
+                  alt={raportMedia.prestasiPosterTitle}
+                  loading="lazy"
+                />
+              </button>
+            </div>
+
+            <div className="tpq-promo-card">
+              <div className="tpq-promo-head">
+                <strong>🎬 Dokumentasi Pembagian Raport</strong>
+                <span>{raportMedia.badge}</span>
+              </div>
+              <video
+                className="tpq-promo-video"
+                src={raportMedia.videoSrc}
+                muted
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={raportMedia.videoTitle}
+              />
+              <div className="tpq-promo-intro">
+                {tpqRaportIntro.slice(0, 4).map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+                <p style={{ fontWeight: 600, color: '#0c2b1d' }}>{tpqRaportIntro[5]}</p>
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {isPosterZoomed && (
+        <div
+          className="tpq-poster-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={raportMedia.prestasiPosterTitle}
+          onClick={() => setIsPosterZoomed(false)}
+        >
+          <div className="tpq-poster-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="tpq-poster-modal-head">
+              <strong>🏆 {raportMedia.prestasiPosterTitle}</strong>
+              <button
+                type="button"
+                onClick={() => setIsPosterZoomed(false)}
+                aria-label="Tutup pratinjau poster"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="tpq-poster-modal-body">
+              <img src={raportMedia.prestasiPosterSrc} alt={raportMedia.prestasiPosterTitle} />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── 3. Roadmap Kurikulum ── */}
       <section className="tpq-section" style={{ background: '#ffffff' }} aria-labelledby="kurikulum-title">

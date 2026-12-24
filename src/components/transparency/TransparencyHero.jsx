@@ -1,12 +1,13 @@
 import Container from '../common/Container.jsx';
 
 export default function TransparencyHero({ isLoading, summary }) {
-  const period = summary?.periodRange ? `${summary.period} (${summary.periodRange})` : (summary?.period ?? 'September 2026');
-  const updatedAt = summary?.updatedAt ?? '30 September 2026';
+  const period = summary?.periodRange ? `${summary.period} (${summary.periodRange})` : (summary?.period ?? 'November 2026');
+  const updatedAt = summary?.updatedAt ?? '30 November 2026';
   const status = summary?.status ?? 'Terverifikasi';
-  const endingBalance = summary?.endingBalance ?? 'Rp 14.850.208';
-  const jpuEnding = summary?.jpu?.saldoAkhir ?? 'Rp 4.500.000';
-  const totalLikuiditas = summary?.combined?.totalSaldoAkhir ?? 'Rp 19.350.208';
+  const endingBalance = summary?.endingBalance ?? 'Rp 9.409.860';
+  const jpuEnding = summary?.jpu?.saldoAkhir ?? 'Rp 5.050.000';
+  const jpuPending = Boolean(summary?.jpu?.pendingUpdate);
+  const totalLikuiditas = summary?.combined?.totalSaldoAkhir ?? 'Rp 14.459.860';
 
   return (
     <section className="transparency-hero" aria-labelledby="transparency-title">
@@ -28,7 +29,7 @@ export default function TransparencyHero({ isLoading, summary }) {
               📈 Grafik Kas
             </a>
             <a href="#buku-kas-terbuka" className="transparency-hero-btn transparency-hero-btn-outline">
-              📑 Buku Kas ({summary?.combined?.totalTransactions || summary?.transactionCount || '70'} Mutasi)
+              📑 Buku Kas ({summary?.combined?.totalTransactions || summary?.transactionCount || '33'} Mutasi)
             </a>
             <a href="#alokasi-dana" className="transparency-hero-btn transparency-hero-btn-outline">
               📊 Alokasi
@@ -51,7 +52,7 @@ export default function TransparencyHero({ isLoading, summary }) {
               Kas Masjid: <strong>{endingBalance}</strong>
             </span>
             <span style={{ color: '#67e8f9', background: 'rgba(6,182,212,0.15)', padding: '2px 8px', borderRadius: '4px' }}>
-              Dana JPU: <strong>{jpuEnding}</strong>
+              {jpuPending ? 'Dana JPU (31 Okt)' : 'Dana JPU'}: <strong>{jpuEnding}</strong>
             </span>
           </div>
           <div className="hero-card-meta-list">

@@ -63,8 +63,8 @@ export default function ProgramSummaryCards({ programs = [], isLoading = false }
       watermark: '✓',
       tag: 'Kajian Rutin',
       suffix: 'kajian',
-      value: String(programs.filter((p) => ['kajian kitab', "tafsir al-qur'an", 'kajian keluarga'].some((k) => (p.kategori ?? '').toLowerCase().includes(k))).length),
-      hint: 'Kitab · Tafsir · Keluarga',
+      value: String(programs.filter((p) => ['kajian kitab', "tafsir al-qur'an", 'kajian keluarga', 'kajian muslimah', 'kajian tematik'].some((k) => (p.kategori ?? '').toLowerCase().includes(k))).length),
+      hint: 'Kitab · Muslimah · Keluarga · Tematik',
     },
     {
       variant: 'v-teal',

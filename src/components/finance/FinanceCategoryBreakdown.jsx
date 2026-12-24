@@ -3,12 +3,12 @@ import { financePeriods } from '../../data/siteContent.js';
 import DonutChart from '../common/DonutChart.jsx';
 import '../../styles/financeAdmin.css';
 
-export default function FinanceCategoryBreakdown({ selectedPeriod = 'september2026', data = null }) {
+export default function FinanceCategoryBreakdown({ selectedPeriod = 'november2026', data = null }) {
   const [activeTab, setActiveTab] = useState('both'); // 'income' | 'expense' | 'both'
-  const activePeriod = financePeriods[selectedPeriod] || financePeriods.september2026;
+  const activePeriod = financePeriods[selectedPeriod] || financePeriods.november2026;
   const format = (amount) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
 
-  const incomeTotal = data?.totalIncome || (activePeriod?.kasMasukRaw ?? 22046541);
+  const incomeTotal = data?.totalIncome || (activePeriod?.kasMasukRaw ?? 8155315);
   const incomeSources = data
     ? data.incomeBreakdown.map((item) => ({
         label: item.category,

@@ -2,19 +2,19 @@ import React from 'react';
 import Container from '../common/Container.jsx';
 
 export default function FinanceSummary({ isLoading, summary }) {
-  const endingBalance = summary?.endingBalance || 'Rp 14.850.208';
-  const totalIn = summary?.totalIn || 'Rp 15.646.541';
-  const totalOut = summary?.totalOut || 'Rp 17.110.000';
-  const jpuEnding = summary?.jpu?.saldoAkhir || 'Rp 4.500.000';
-  const totalLikuiditas = summary?.combined?.totalSaldoAkhir || 'Rp 19.350.208';
-  const periodLabel = summary?.period || 'September 2026';
+  const endingBalance = summary?.endingBalance || 'Rp 9.409.860';
+  const totalIn = summary?.totalIn || 'Rp 8.155.315';
+  const totalOut = summary?.totalOut || 'Rp 12.891.000';
+  const jpuEnding = summary?.jpu?.saldoAkhir || 'Rp 5.050.000';
+  const totalLikuiditas = summary?.combined?.totalSaldoAkhir || 'Rp 14.459.860';
+  const periodLabel = summary?.period || 'November 2026';
 
   const stats = [
     {
       id: 'saldo-akhir-masjid',
       label: 'KAS OPERASIONAL MASJID',
       value: endingBalance,
-      sub: `Saldo Akhir per 30 Sep 2026`,
+      sub: summary?.saldoAkhirHint || `Saldo Akhir per ${summary?.updatedAt || '30 Nov 2026'}`,
       badge: 'Terverifikasi DKM',
       badgeTone: 'gold',
       featured: true,
@@ -24,8 +24,8 @@ export default function FinanceSummary({ isLoading, summary }) {
       id: 'saldo-jpu',
       label: 'DANA SOSIAL (JPU)',
       value: jpuEnding,
-      sub: 'Jumat Peduli Umat (30 Sep)',
-      badge: 'Dana Sosial Umat',
+      sub: summary?.jpu?.asOf ? `JPU per ${summary.jpu.asOf}` : 'Jumat Peduli Umat (31 Okt)',
+      badge: summary?.jpu?.pendingUpdate ? 'Update Terakhir Okt' : 'Dana Sosial Umat',
       badgeTone: 'gold',
       featured: true,
       icon: '🤝',
@@ -34,7 +34,7 @@ export default function FinanceSummary({ isLoading, summary }) {
       id: 'kas-masuk',
       label: 'KAS MASJID MASUK',
       value: totalIn,
-      sub: '18 Transaksi (Infaq/Donatur/Rongsokan)',
+      sub: summary?.kasMasukHint || '13 Penerimaan (Infaq Jumat/QRIS/Operasional)',
       badge: '+Inflow',
       badgeTone: 'green',
       icon: '📥',
@@ -43,7 +43,7 @@ export default function FinanceSummary({ isLoading, summary }) {
       id: 'kas-keluar',
       label: 'KAS MASJID KELUAR',
       value: totalOut,
-      sub: '28 Transaksi (Bisyaroh/Renovasi/Bantuan)',
+      sub: summary?.kasKeluarHint || '21 Pengeluaran (Bisyaroh/Utilitas/Kajian)',
       badge: '-Outflow',
       badgeTone: 'crimson',
       icon: '📤',

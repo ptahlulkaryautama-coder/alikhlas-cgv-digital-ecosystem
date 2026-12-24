@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { mockTransactionsSeptember, mockTransactionsSeptemberJPU, mockTransactionsSeptemberCombined } from '../../data/dashboardMockData.js';
+import { mockTransactionsNovember } from '../../data/dashboardMockData.js';
 import Container from '../common/Container.jsx';
 
 function getCategoryBadge(kategori) {
@@ -41,16 +41,11 @@ function getCategoryBadge(kategori) {
 }
 
 export default function PublicTransactionTable() {
-  const [accountFilter, setAccountFilter] = useState('all'); // 'all' | 'kas_masjid' | 'jpu'
   const [filterType, setFilterType] = useState('all'); // 'all' | 'in' | 'out'
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Base list based on selected account
-  const baseList = useMemo(() => {
-    if (accountFilter === 'kas_masjid') return mockTransactionsSeptember;
-    if (accountFilter === 'jpu') return mockTransactionsSeptemberJPU;
-    return mockTransactionsSeptemberCombined;
-  }, [accountFilter]);
+  // November 2026 verified Kas Masjid ledger (JPU November awaits release)
+  const baseList = mockTransactionsNovember;
 
   const filteredTransactions = useMemo(() => {
     return baseList.filter((trx) => {
@@ -74,10 +69,10 @@ export default function PublicTransactionTable() {
               <span className="fin-line" style={{ background: '#0c2b1d' }}></span> BUKU KAS TRANSPARAN &amp; DANA SOSIAL
             </div>
             <h2 id="public-tx-title" className="public-tx-heading">
-              Rincian Mutasi Kas Terverifikasi (September 2026)
+              Rincian Mutasi Kas Terverifikasi (November 2026)
             </h2>
             <p className="public-tx-sub">
-              Catatan mutasi Kas Operasional Masjid (46 entri) dan Dana Sosial Jumat Peduli Umat (34 entri) periode 1–30 September 2026 yang telah disahkan oleh Ketua DKM, Sekretaris, dan Bendahara.
+              Catatan mutasi Kas Operasional Masjid (33 entri mutasi, 34 baris termasuk saldo awal) periode 1–30 November 2026 yang telah disahkan oleh Ketua DKM, Sekretaris, dan Bendahara. Laporan Dana Sosial JPU November 2026 akan ditampilkan setelah dirilis oleh Bendahara.
             </p>
           </div>
 
@@ -85,7 +80,7 @@ export default function PublicTransactionTable() {
             <div className="endorse-icon">🏛️</div>
             <div>
               <div className="endorse-title">Pengesahan DKM Resmi</div>
-              <div className="endorse-meta">Disahkan: 30 September 2026 · Rek. BSI 1500600069</div>
+              <div className="endorse-meta">Disahkan: 30 November 2026 · Rek. BSI 1500600069</div>
             </div>
           </div>
         </div>
@@ -94,28 +89,18 @@ export default function PublicTransactionTable() {
         <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className={`public-tx-tab ${accountFilter === 'all' ? 'is-active' : ''}`}
-            onClick={() => setAccountFilter('all')}
+            className="public-tx-tab is-active"
             style={{ fontWeight: 700 }}
           >
-            Semua Akun ({mockTransactionsSeptemberCombined.length} Entri)
+            🏛️ Kas Masjid ({mockTransactionsNovember.length} Baris)
           </button>
-          <button
-            type="button"
-            className={`public-tx-tab ${accountFilter === 'kas_masjid' ? 'is-active' : ''}`}
-            onClick={() => setAccountFilter('kas_masjid')}
-            style={{ fontWeight: 700 }}
+          <span
+            className="public-tx-tab"
+            style={{ fontWeight: 600, opacity: 0.65, cursor: 'default' }}
+            title="Laporan Dana Sosial JPU November 2026 menunggu rilis Bendahara"
           >
-            🏛️ Kas Masjid ({mockTransactionsSeptember.length} Baris)
-          </button>
-          <button
-            type="button"
-            className={`public-tx-tab ${accountFilter === 'jpu' ? 'is-active' : ''}`}
-            onClick={() => setAccountFilter('jpu')}
-            style={{ fontWeight: 700 }}
-          >
-            🤝 Jumat Peduli Umat / JPU ({mockTransactionsSeptemberJPU.length} Baris)
-          </button>
+            🤝 JPU November (Menunggu rilis Bendahara)
+          </span>
         </div>
 
         {/* Filter and Search Bar */}
@@ -262,62 +247,24 @@ export default function PublicTransactionTable() {
           {/* Ledger Footer Summary */}
           <div className="public-ledger-footer">
             <div className="ledger-footer-left">
-              <span className="footer-meta-pill">September 2026</span>
-              <span className="footer-meta-text">Menampilkan {filteredTransactions.length} dari {baseList.length} mutasi tercatat</span>
+              <span className="footer-meta-pill">November 2026</span>
+              <span className="footer-meta-text">Menampilkan {filteredTransactions.length} dari {baseList.length} baris tercatat</span>
             </div>
             <div className="ledger-footer-right">
-              {accountFilter === 'kas_masjid' ? (
-                <>
-                  <div className="footer-stat-unit">
-                    <span>Kas Masuk:</span>
-                    <strong className="text-forest">+Rp 15.646.541</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Kas Keluar:</span>
-                    <strong className="text-crimson">-Rp 17.110.000</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Saldo Akhir Kas Masjid:</span>
-                    <strong className="text-gold">Rp 14.850.208</strong>
-                  </div>
-                </>
-              ) : accountFilter === 'jpu' ? (
-                <>
-                  <div className="footer-stat-unit">
-                    <span>Donasi JPU Masuk:</span>
-                    <strong className="text-forest">+Rp 6.400.000</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Penyaluran Santunan:</span>
-                    <strong className="text-crimson">-Rp 6.600.000</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Saldo Akhir JPU:</span>
-                    <strong style={{ color: '#0284c7' }}>Rp 4.500.000</strong>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="footer-stat-unit">
-                    <span>Kas Masjid:</span>
-                    <strong className="text-gold">Rp 14.850.208</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Dana Sosial JPU:</span>
-                    <strong style={{ color: '#0284c7' }}>Rp 4.500.000</strong>
-                  </div>
-                  <div className="footer-stat-divider">·</div>
-                  <div className="footer-stat-unit">
-                    <span>Total Likuiditas:</span>
-                    <strong className="text-forest">Rp 19.350.208</strong>
-                  </div>
-                </>
-              )}
+              <div className="footer-stat-unit">
+                <span>Kas Masuk:</span>
+                <strong className="text-forest">+Rp 8.155.315</strong>
+              </div>
+              <div className="footer-stat-divider">·</div>
+              <div className="footer-stat-unit">
+                <span>Kas Keluar:</span>
+                <strong className="text-crimson">-Rp 12.891.000</strong>
+              </div>
+              <div className="footer-stat-divider">·</div>
+              <div className="footer-stat-unit">
+                <span>Saldo Akhir Kas Masjid:</span>
+                <strong className="text-gold">Rp 9.409.860</strong>
+              </div>
             </div>
           </div>
         </div>
@@ -328,7 +275,7 @@ export default function PublicTransactionTable() {
             <div className="sign-badge">PENGESAHAN DOKUMEN RESMI</div>
             <h3 className="sign-title">Dewan Kemakmuran Masjid Al Ikhlas CGV</h3>
             <p className="sign-sub">
-              Laporan Keuangan Kas Masjid &amp; Dana Sosial JPU Periode September 2026 telah diteliti dan disetujui bersama oleh pimpinan DKM:
+              Laporan Keuangan Kas Masjid Periode November 2026 telah diteliti dan disetujui bersama oleh pimpinan DKM:
             </p>
           </div>
 

@@ -162,6 +162,8 @@ export function normalizeProgram(item, index = 0) {
     pemateri: getText(item?.pemateri ?? item?.narasumber ?? item?.speaker, ''),
     sasaran: getText(item?.sasaran ?? item?.keterangan ?? item?.audience, ''),
     poster: getSafeUrl(item?.poster),
+    posterKey: getText(item?.posterKey, ''),
+    articleSlug: getText(item?.articleSlug, ''),
     status: getText(item?.status, 'Siap publik'),
     visibility: getText(item?.visibility ?? item?.website, 'Publik'),
     version: Number(item?.version ?? 1),

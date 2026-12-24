@@ -12,37 +12,44 @@ const CATEGORY_STRIPS = [
   {
     icon: '📚',
     label: 'Kajian Kitab',
-    sublabel: 'Kajian rutin',
+    sublabel: 'Senin & Kamis',
     color: '#0e3828',
     accent: 'rgba(14,56,40,0.10)',
   },
   {
-    icon: '📖',
-    label: 'Tafsir Al-Qur\'an',
-    sublabel: 'Kajian rutin',
-    color: '#17593a',
-    accent: 'rgba(23,89,58,0.10)',
-  },
-  {
-    icon: '🎙️',
-    label: 'Tahsin & Qira\'at',
-    sublabel: 'Kelas belajar',
-    color: '#8A6200',
-    accent: 'rgba(201,165,90,0.12)',
-  },
-  {
     icon: '🗣️',
     label: 'Bahasa Arab',
-    sublabel: 'Kelas dari nol',
+    sublabel: 'Rabu & Ahad',
     color: '#1a3d6e',
     accent: 'rgba(26,61,110,0.10)',
   },
   {
+    icon: '🎙️',
+    label: "Tahsin Al-Qur'an",
+    sublabel: 'Sabtu (2 & 4)',
+    color: '#8A6200',
+    accent: 'rgba(201,165,90,0.12)',
+  },
+  {
+    icon: '🧕',
+    label: 'Kajian Muslimah',
+    sublabel: 'Sabtu (1 & 3)',
+    color: '#6B21A8',
+    accent: 'rgba(107,33,168,0.10)',
+  },
+  {
     icon: '🏠',
     label: 'Kajian Keluarga',
-    sublabel: 'Kajian rutin',
+    sublabel: 'Ummahat & Parenting',
     color: '#5c2d0a',
     accent: 'rgba(92,45,10,0.10)',
+  },
+  {
+    icon: '✨',
+    label: 'Tematik & Kesehatan',
+    sublabel: 'Ahad berkala',
+    color: '#17593a',
+    accent: 'rgba(23,89,58,0.10)',
   },
 ];
 
@@ -52,7 +59,7 @@ export default function PublicProgram() {
   const stats = useMemo(() => {
     if (!programs) return { total: 0, kajianCount: 0, kelasCount: 0 };
     const kajianCount = programs.filter((p) =>
-      ['kitab', 'tafsir', 'keluarga'].some((k) =>
+      ['kitab', 'tafsir', 'keluarga', 'muslimah', 'tematik'].some((k) =>
         (p.kategori ?? '').toLowerCase().includes(k)
       )
     ).length;

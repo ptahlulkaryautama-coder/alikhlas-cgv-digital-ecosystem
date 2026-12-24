@@ -15,6 +15,10 @@ export default function DonationInfo({ donation, compact = false }) {
     });
   };
 
+  const waConfirmUrl = `${donation.confirmationUrl}?text=${encodeURIComponent(
+    `Assalamu'alaikum Pak ${donation.confirmationName}, saya ingin konfirmasi infaq/sedekah/donasi ke rekening resmi Masjid Al Ikhlas CGV.`
+  )}`;
+
   return (
     <section className="transparency-donation-section" aria-labelledby="donation-info-title">
       <Container className="transparency-donation-grid">
@@ -39,7 +43,7 @@ export default function DonationInfo({ donation, compact = false }) {
 
           <div className="donation-copy-actions">
             <a 
-              href={donation.confirmationUrl} 
+              href={waConfirmUrl} 
               className="transparency-hero-btn transparency-hero-btn-gold" 
               style={{ textDecoration: 'none' }}
               target="_blank" 
@@ -94,8 +98,17 @@ export default function DonationInfo({ donation, compact = false }) {
           {/* Channel 2: Confirmation Contact */}
           <article className="donation-info-item donation-channel-contact">
             <span className="channel-badge">Kontak Konfirmasi</span>
-            <strong className="contact-phone">{donation.confirmationPhone}</strong>
-            <p className="contact-name">{donation.confirmationName} (Pengurus DKM)</p>
+            <strong className="contact-phone">
+              <a
+                href={waConfirmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'inherit', textDecoration: 'none' }}
+              >
+                {donation.confirmationPhone}
+              </a>
+            </strong>
+            <p className="contact-name">{donation.confirmationName} (Bendahara DKM)</p>
           </article>
 
           {/* Channel 3: QRIS (Clean white card for optical QR scanning quality) */}

@@ -1,10 +1,51 @@
 import React, { useState } from 'react';
 import '../../styles/financeAdmin.css';
 
-export default function FinanceDailyBalanceChart({ selectedPeriod = 'september2026', data = null }) {
+export default function FinanceDailyBalanceChart({ selectedPeriod = 'november2026', data = null }) {
   const [scaleMode, setScaleMode] = useState('dual'); // 'dual' | 'absolute'
   const [showKasMasjid, setShowKasMasjid] = useState(true);
   const [showJpu, setShowJpu] = useState(true);
+
+  // Line 1: Kas Operasional Masjid (November 2026 - 1 Bulan Penuh)
+  // Scale: 0 -> 25jt maps to y: 240 -> 35
+  const pointsNovember = [
+    { label: '01 Nov', x: 60,  y: 124.0, value: 'Rp 14.145.545' },
+    { label: '06 Nov', x: 175, y: 114.0, value: 'Rp 15.371.545' },
+    { label: '13 Nov', x: 325, y: 101.4, value: 'Rp 16.903.545' },
+    { label: '18 Nov', x: 440, y: 128.3, value: 'Rp 13.620.230' },
+    { label: '22 Nov', x: 540, y: 118.4, value: 'Rp 14.835.230' },
+    { label: '28 Nov', x: 655, y: 106.7, value: 'Rp 16.261.860' },
+    { label: '29 Nov', x: 705, y: 154.2, value: 'Rp 10.461.860' },
+    { label: '30 Nov', x: 740, y: 162.8, value: 'Rp 9.409.860' },
+  ];
+
+  // Line 1: Kas Operasional Masjid (Oktober 2026 - 1 Bulan Penuh)
+  const rawKasOktober = [
+    { label: '01 Okt', x: 60, yDual: 184.9, yAbs: 118.2, value: 'Rp 14.850.208' },
+    { label: '02 Okt', x: 105, yDual: 176.6, yAbs: 114.0, value: 'Rp 15.372.208' },
+    { label: '04 Okt', x: 150, yDual: 169.5, yAbs: 110.3, value: 'Rp 15.822.208' },
+    { label: '07 Okt', x: 220, yDual: 152.1, yAbs: 101.2, value: 'Rp 16.922.208' },
+    { label: '09 Okt', x: 265, yDual: 125.3, yAbs: 87.4, value: 'Rp 18.612.208' },
+    { label: '11 Okt', x: 310, yDual: 136.9, yAbs: 93.3, value: 'Rp 17.882.208' },
+    { label: '12 Okt', x: 335, yDual: 147.9, yAbs: 99.1, value: 'Rp 17.182.208' },
+    { label: '16 Okt', x: 425, yDual: 128.5, yAbs: 89.0, value: 'Rp 18.409.708' },
+    { label: '21 Okt', x: 535, yDual: 167.7, yAbs: 109.3, value: 'Rp 15.934.345' },
+    { label: '23 Okt', x: 580, yDual: 146.1, yAbs: 98.1, value: 'Rp 17.299.345' },
+    { label: '30 Okt', x: 715, yDual: 87.5, yAbs: 67.8, value: 'Rp 20.997.545' },
+    { label: '31 Okt', x: 740, yDual: 196.0, yAbs: 124.0, value: 'Rp 14.145.545' }
+  ];
+
+  // Line 2: Dana Sosial - Jumat Peduli Umat (JPU Oktober 2026)
+  const rawJpuOktober = [
+    { label: '01 Okt', x: 60, yDual: 119.2, yAbs: 203.1, value: 'Rp 4.500.000' },
+    { label: '02 Okt', x: 105, yDual: 123.9, yAbs: 204.3, value: 'Rp 4.350.000' },
+    { label: '09 Okt', x: 265, yDual: 87.5, yAbs: 194.9, value: 'Rp 5.500.000' },
+    { label: '13 Okt', x: 355, yDual: 106.6, yAbs: 199.8, value: 'Rp 4.900.000' },
+    { label: '16 Okt', x: 425, yDual: 108.1, yAbs: 200.2, value: 'Rp 4.850.000' },
+    { label: '23 Okt', x: 580, yDual: 100.3, yAbs: 198.2, value: 'Rp 5.100.000' },
+    { label: '25 Okt', x: 625, yDual: 116.1, yAbs: 202.3, value: 'Rp 4.600.000' },
+    { label: '30 Okt', x: 740, yDual: 101.8, yAbs: 198.6, value: 'Rp 5.050.000' }
+  ];
 
   // Line 1: Kas Operasional Masjid (September 2026 - 1 Bulan Penuh)
   // Dual axis: 12M -> 24M (y: 230 -> 40)
@@ -64,12 +105,13 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
     { label: '31 Ags', x: 740, yDual: 102.2, yAbs: 201.5, value: 'Rp 4.700.000' }
   ];
 
+  const isOktober = selectedPeriod === 'oktober2026' && !data;
   const isSeptember = selectedPeriod === 'september2026' && !data;
   const isAgustus = selectedPeriod === 'agustus2026' && !data;
-  const isMultiAccount = isSeptember || isAgustus;
+  const isMultiAccount = isOktober || isSeptember || isAgustus;
 
-  const rawKas = isSeptember ? rawKasSeptember : rawKasAgustus;
-  const rawJpu = isSeptember ? rawJpuSeptember : rawJpuAgustus;
+  const rawKas = isOktober ? rawKasOktober : isSeptember ? rawKasSeptember : rawKasAgustus;
+  const rawJpu = isOktober ? rawJpuOktober : isSeptember ? rawJpuSeptember : rawJpuAgustus;
 
   const pointsKas = rawKas.map(p => ({ ...p, y: scaleMode === 'dual' ? p.yDual : p.yAbs }));
   const pointsJpu = rawJpu.map(p => ({ ...p, y: scaleMode === 'dual' ? p.yDual : p.yAbs }));
@@ -105,7 +147,7 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
     value: new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(item.balance),
   }));
 
-  const points = dataPoints || (isMultiAccount ? pointsKas : selectedPeriod === 'mei2026' ? pointsMei : pointsJuni);
+  const points = dataPoints || (isMultiAccount ? pointsKas : selectedPeriod === 'november2026' ? pointsNovember : selectedPeriod === 'mei2026' ? pointsMei : pointsJuni);
 
   const pathDKas = `M ${pointsKas[0].x} ${pointsKas[0].y} ` + 
     pointsKas.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
@@ -119,7 +161,7 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
   const pathD = `M ${points[0].x} ${points[0].y} ` + points.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
   const fillD = `${pathD} L ${points[points.length - 1].x} 240 L ${points[0].x} 240 Z`;
 
-  const periodLabel = data?.period || (selectedPeriod === 'september2026' ? 'September 2026 (1 Bulan Penuh)' : selectedPeriod === 'agustus2026' ? 'Agustus 2026 (1 Bulan Penuh)' : selectedPeriod === 'mei2026' ? 'Mei 2026' : 'Juni 2026');
+  const periodLabel = data?.period || (selectedPeriod === 'november2026' ? 'November 2026 (Kas Masjid · 1 Bulan Penuh)' : selectedPeriod === 'oktober2026' ? 'Oktober 2026 (1 Bulan Penuh)' : selectedPeriod === 'september2026' ? 'September 2026 (1 Bulan Penuh)' : selectedPeriod === 'agustus2026' ? 'Agustus 2026 (1 Bulan Penuh)' : selectedPeriod === 'mei2026' ? 'Mei 2026' : 'Juni 2026');
 
   return (
     <div className="fin-chart-card">
@@ -182,7 +224,7 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
                 cursor: 'pointer',
               }}
             >
-              ● Kas Masjid ({isSeptember ? 'Rp 14,85 jt' : 'Rp 16,31 jt'}) {showKasMasjid ? '✓' : ''}
+              ● Kas Masjid ({isOktober ? 'Rp 14,15 jt' : isSeptember ? 'Rp 14,85 jt' : 'Rp 16,31 jt'}) {showKasMasjid ? '✓' : ''}
             </button>
             <button
               type="button"
@@ -198,7 +240,7 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
                 cursor: 'pointer',
               }}
             >
-              ● JPU ({isSeptember ? 'Rp 4,50 jt' : 'Rp 4,70 jt'}) {showJpu ? '✓' : ''}
+              ● JPU ({isOktober ? 'Rp 5,05 jt' : isSeptember ? 'Rp 4,50 jt' : 'Rp 4,70 jt'}) {showJpu ? '✓' : ''}
             </button>
           </div>
         )}
@@ -381,7 +423,14 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'september20
               )}
 
               {/* X Axis labels */}
-              {(isSeptember ? [
+              {(isOktober ? [
+                { label: '01 Okt', x: 60 },
+                { label: '07 Okt', x: 220 },
+                { label: '12 Okt', x: 335 },
+                { label: '21 Okt', x: 535 },
+                { label: '30 Okt', x: 715 },
+                { label: '31 Okt', x: 740 },
+              ] : isSeptember ? [
                 { label: '01 Sep', x: 60 },
                 { label: '07 Sep', x: 200 },
                 { label: '15 Sep', x: 390 },

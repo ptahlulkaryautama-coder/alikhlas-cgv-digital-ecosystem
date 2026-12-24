@@ -23,6 +23,22 @@ function getStatusBadge(status) {
 export default function ReportsAdmin() {
   const CARDS = [
     {
+      title: 'Laporan Kas Masjid November 2026 (1 Bulan Penuh)',
+      category: 'Keuangan Bulanan',
+      status: 'Siap publik',
+      period: 'November 2026',
+      visibility: 'Publik',
+      desc: 'Buku kas operasional masjid periode 1–30 November 2026 telah diverifikasi & disahkan oleh Ketua DKM (Karya HP), Sekretaris (Zulhendy M), dan Bendahara (Bambang S) Masjid Al Ikhlas CGV.',
+    },
+    {
+      title: 'Laporan Kas & JPU Oktober 2026 (1 Bulan Penuh)',
+      category: 'Keuangan Bulanan',
+      status: 'Siap publik',
+      period: 'Oktober 2026',
+      visibility: 'Publik',
+      desc: 'Buku kas periode 1–31 Oktober 2026 telah diverifikasi & disahkan oleh Ketua DKM (Karya HP), Sekretaris (Zulhendy M), dan Bendahara (Bambang S) Masjid Al Ikhlas CGV.',
+    },
+    {
       title: 'Laporan Kas & JPU September 2026 (1 Bulan Penuh)',
       category: 'Keuangan Bulanan',
       status: 'Siap publik',
@@ -69,7 +85,7 @@ export default function ReportsAdmin() {
       title="Laporan &amp; Arsip"
       subtitle="Arsip &amp; Laporan Transparansi"
       activeId="laporan"
-      period="September 2026"
+      period="November 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}

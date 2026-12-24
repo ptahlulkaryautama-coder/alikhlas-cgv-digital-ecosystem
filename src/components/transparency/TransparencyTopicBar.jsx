@@ -1,7 +1,7 @@
 import React from 'react';
 import Container from '../common/Container.jsx';
 
-export default function TransparencyTopicBar({ transactionCount = '70' }) {
+export default function TransparencyTopicBar({ transactionCount = '33' }) {
   const topics = [
     { label: '✨ Ringkasan', href: '#ringkasan' },
     { label: '📈 Grafik Arus Kas', href: '#grafik-kas' },

@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { 
+  mockTransactionsNovember,
+  mockTransactionsOktober,
+  mockTransactionsOktoberJPU,
+  mockTransactionsOktoberCombined,
   mockTransactionsSeptember, 
   mockTransactionsSeptemberJPU, 
   mockTransactionsSeptemberCombined,
@@ -20,11 +24,17 @@ function getPillClass(kategori) {
   return 'fin-pill-blue';
 }
 
-export default function FinanceTransactionTable({ selectedPeriod = 'september2026', data = null, source = 'fallback' }) {
+export default function FinanceTransactionTable({ selectedPeriod = 'november2026', data = null, source = 'fallback' }) {
   const [activeAccount, setActiveAccount] = useState('kas_masjid'); // 'kas_masjid' | 'jpu' | 'all'
-  const activePeriod = financePeriods[selectedPeriod] || financePeriods.september2026;
+  const activePeriod = financePeriods[selectedPeriod] || financePeriods.november2026;
   const money = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
   
+  const getOktoberList = () => {
+    if (activeAccount === 'jpu') return mockTransactionsOktoberJPU;
+    if (activeAccount === 'all') return mockTransactionsOktoberCombined;
+    return mockTransactionsOktober;
+  };
+
   const getSeptemberList = () => {
     if (activeAccount === 'jpu') return mockTransactionsSeptemberJPU;
     if (activeAccount === 'all') return mockTransactionsSeptemberCombined;
@@ -37,17 +47,21 @@ export default function FinanceTransactionTable({ selectedPeriod = 'september202
     return mockTransactionsAgustus;
   };
 
-  const isMultiAccountPeriod = selectedPeriod === 'september2026' || selectedPeriod === 'agustus2026';
+  const isMultiAccountPeriod = selectedPeriod === 'oktober2026' || selectedPeriod === 'september2026' || selectedPeriod === 'agustus2026';
 
   const list = data 
     ? data.transactions.map((row) => ({ id: row.id, tanggal: row.date, keterangan: row.description, kategori: row.category, masuk: row.direction === 'income' ? money(row.amount) : '-', keluar: row.direction === 'expense' ? money(row.amount) : '-', saldo: money(row.runningBalance) })) 
-    : selectedPeriod === 'september2026'
-      ? getSeptemberList()
-      : selectedPeriod === 'agustus2026' 
-        ? getAgustusList() 
-        : selectedPeriod === 'mei2026' 
-          ? mockTransactionsMei 
-          : mockTransactionsJuni;
+    : selectedPeriod === 'november2026'
+      ? mockTransactionsNovember
+      : selectedPeriod === 'oktober2026'
+        ? getOktoberList()
+        : selectedPeriod === 'september2026'
+          ? getSeptemberList()
+          : selectedPeriod === 'agustus2026' 
+            ? getAgustusList() 
+            : selectedPeriod === 'mei2026' 
+              ? mockTransactionsMei 
+              : mockTransactionsJuni;
 
   const periodLabel = data?.period || (activePeriod.periodRange ? `${activePeriod.label} (${activePeriod.periodRange})` : activePeriod.label);
 
@@ -85,7 +99,7 @@ export default function FinanceTransactionTable({ selectedPeriod = 'september202
               className={`fin-btn ${activeAccount === 'kas_masjid' ? 'fin-btn-primary' : ''}`}
               style={{ fontSize: '12px', padding: '6px 14px' }}
             >
-              🏛️ Kas Masjid ({selectedPeriod === 'september2026' ? mockTransactionsSeptember.length : mockTransactionsAgustus.length} Baris)
+              🏛️ Kas Masjid ({selectedPeriod === 'oktober2026' ? mockTransactionsOktober.length : selectedPeriod === 'september2026' ? mockTransactionsSeptember.length : mockTransactionsAgustus.length} Baris)
             </button>
             <button
               type="button"
@@ -93,7 +107,7 @@ export default function FinanceTransactionTable({ selectedPeriod = 'september202
               className={`fin-btn ${activeAccount === 'jpu' ? 'fin-btn-primary' : ''}`}
               style={{ fontSize: '12px', padding: '6px 14px' }}
             >
-              🤝 Jumat Peduli Umat / JPU ({selectedPeriod === 'september2026' ? mockTransactionsSeptemberJPU.length : mockTransactionsJPU.length} Baris)
+              🤝 Jumat Peduli Umat / JPU ({selectedPeriod === 'oktober2026' ? mockTransactionsOktoberJPU.length : selectedPeriod === 'september2026' ? mockTransactionsSeptemberJPU.length : mockTransactionsJPU.length} Baris)
             </button>
             <button
               type="button"
@@ -101,7 +115,7 @@ export default function FinanceTransactionTable({ selectedPeriod = 'september202
               className={`fin-btn ${activeAccount === 'all' ? 'fin-btn-primary' : ''}`}
               style={{ fontSize: '12px', padding: '6px 14px' }}
             >
-              Semua Akun ({selectedPeriod === 'september2026' ? mockTransactionsSeptemberCombined.length : mockTransactionsAgustusCombined.length} Baris)
+              Semua Akun ({selectedPeriod === 'oktober2026' ? mockTransactionsOktoberCombined.length : selectedPeriod === 'september2026' ? mockTransactionsSeptemberCombined.length : mockTransactionsAgustusCombined.length} Baris)
             </button>
           </div>
         )}

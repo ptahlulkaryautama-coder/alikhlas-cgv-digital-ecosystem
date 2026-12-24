@@ -2,42 +2,31 @@ import React, { useState } from 'react';
 import Container from '../common/Container.jsx';
 
 export default function PublicCashflowChart() {
-  const [scaleMode, setScaleMode] = useState('dual'); // 'dual' (balanced) | 'absolute'
+  const hasJpuData = false;
+  const [scaleMode, setScaleMode] = useState('dual'); // 'dual' (zoomed 8-18jt) | 'absolute' (0-25jt)
   const [showKasMasjid, setShowKasMasjid] = useState(true);
-  const [showJpu, setShowJpu] = useState(true);
+  const [showJpu, setShowJpu] = useState(hasJpuData);
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // Line 1: Kas Operasional Masjid (Per 30 September 2026)
-  // Dual axis: 12M -> 24M (y: 230 -> 40)
+  // Line 1: Kas Operasional Masjid (Per 30 November 2026)
+  // Zoomed axis (dual): 8M -> 18M (y: 230 -> 40)
   // Absolute axis: 0 -> 25M (y: 240 -> 35)
   const rawKasMasjid = [
-    { label: '01 Sep (Awal)', date: '01 Sep', fund: 'Kas Masjid', valueNum: 16313667, valueStr: 'Rp 16.313.667', x: 60, yDual: 161.7, yAbs: 106.2 },
-    { label: '04 Sep (Infaq Jumat)', date: '04 Sep', fund: 'Kas Masjid', valueNum: 17887667, valueStr: 'Rp 17.887.667', x: 130, yDual: 136.8, yAbs: 93.3 },
-    { label: '07 Sep (Bantuan Bu Rusmah)', date: '07 Sep', fund: 'Kas Masjid', valueNum: 17061167, valueStr: 'Rp 17.061.167', x: 200, yDual: 149.9, yAbs: 100.1 },
-    { label: '10 Sep (Infaq Listrik/Air)', date: '10 Sep', fund: 'Kas Masjid', valueNum: 19061167, valueStr: 'Rp 19.061.167', x: 270, yDual: 118.2, yAbs: 83.7 },
-    { label: '11 Sep (Infaq Jumat)', date: '11 Sep', fund: 'Kas Masjid', valueNum: 20321208, valueStr: 'Rp 20.321.208', x: 295, yDual: 98.2, yAbs: 73.4 },
-    { label: '15 Sep (Kencleng)', date: '15 Sep', fund: 'Kas Masjid', valueNum: 19701208, valueStr: 'Rp 19.701.208', x: 390, yDual: 108.1, yAbs: 78.4 },
-    { label: '18 Sep (Infaq Jumat)', date: '18 Sep', fund: 'Kas Masjid', valueNum: 21131208, valueStr: 'Rp 21.131.208', x: 460, yDual: 85.4, yAbs: 66.7 },
-    { label: '19 Sep (Renovasi Ruko 4)', date: '19 Sep', fund: 'Kas Masjid', valueNum: 15757208, valueStr: 'Rp 15.757.208', x: 485, yDual: 170.5, yAbs: 110.8 },
-    { label: '22 Sep (Donatur Pak Ary)', date: '22 Sep', fund: 'Kas Masjid', valueNum: 17567208, valueStr: 'Rp 17.567.208', x: 555, yDual: 141.9, yAbs: 95.9 },
-    { label: '25 Sep (Infaq Jumat)', date: '25 Sep', fund: 'Kas Masjid', valueNum: 18675208, valueStr: 'Rp 18.675.208', x: 625, yDual: 124.3, yAbs: 86.9 },
-    { label: '27 Sep (Goro & Infaq)', date: '27 Sep', fund: 'Kas Masjid', valueNum: 18215208, valueStr: 'Rp 18.215.208', x: 670, yDual: 131.6, yAbs: 90.6 },
-    { label: '30 Sep (Saldo Akhir)', date: '30 Sep', fund: 'Kas Masjid', valueNum: 14850208, valueStr: 'Rp 14.850.208', x: 740, yDual: 184.9, yAbs: 118.2, featured: true },
+    { label: '01 Nov (Awal)', date: '01 Nov', fund: 'Kas Masjid', valueNum: 14145545, valueStr: 'Rp 14.145.545', x: 60, yDual: 113.2, yAbs: 124.0 },
+    { label: '01 Nov (Kajian & Dhuha)', date: '01 Nov', fund: 'Kas Masjid', valueNum: 13695545, valueStr: 'Rp 13.695.545', x: 90, yDual: 121.8, yAbs: 127.7 },
+    { label: '06 Nov (Infaq Jumat & QRIS)', date: '06 Nov', fund: 'Kas Masjid', valueNum: 15371545, valueStr: 'Rp 15.371.545', x: 195, yDual: 89.9, yAbs: 114.0 },
+    { label: '13 Nov (Infaq Jumat & Kencleng)', date: '13 Nov', fund: 'Kas Masjid', valueNum: 16903545, valueStr: 'Rp 16.903.545', x: 355, yDual: 60.8, yAbs: 101.4 },
+    { label: '15 Nov (Goro & Tahsin)', date: '15 Nov', fund: 'Kas Masjid', valueNum: 15799230, valueStr: 'Rp 15.799.230', x: 405, yDual: 81.8, yAbs: 110.4 },
+    { label: '18 Nov (Listrik & Wifi)', date: '18 Nov', fund: 'Kas Masjid', valueNum: 13620230, valueStr: 'Rp 13.620.230', x: 470, yDual: 123.2, yAbs: 128.3 },
+    { label: '20 Nov (Infaq Jumat & QRIS)', date: '20 Nov', fund: 'Kas Masjid', valueNum: 14985230, valueStr: 'Rp 14.985.230', x: 515, yDual: 97.3, yAbs: 117.1 },
+    { label: '22 Nov (Kajian Ummahat)', date: '22 Nov', fund: 'Kas Masjid', valueNum: 14835230, valueStr: 'Rp 14.835.230', x: 560, yDual: 100.1, yAbs: 118.4 },
+    { label: '28 Nov (Infaq & Tahsin)', date: '28 Nov', fund: 'Kas Masjid', valueNum: 16261860, valueStr: 'Rp 16.261.860', x: 685, yDual: 73.0, yAbs: 106.7 },
+    { label: '29 Nov (Bisyaroh Imam Utama)', date: '29 Nov', fund: 'Kas Masjid', valueNum: 10461860, valueStr: 'Rp 10.461.860', x: 715, yDual: 183.2, yAbs: 154.2 },
+    { label: '30 Nov (Saldo Akhir Kas)', date: '30 Nov', fund: 'Kas Masjid', valueNum: 9409860, valueStr: 'Rp 9.409.860', x: 740, yDual: 203.2, yAbs: 162.8, featured: true },
   ];
 
-  // Line 2: Dana Sosial - Jumat Peduli Umat (JPU September 2026)
-  // Dual axis: 1M -> 7M (y: 230 -> 40)
-  // Absolute axis: 0 -> 25M (y: 240 -> 35)
-  const rawJpu = [
-    { label: '01 Sep (Awal)', date: '01 Sep', fund: 'JPU (Sosial)', valueNum: 4700000, valueStr: 'Rp 4.700.000', x: 60, yDual: 112.8, yAbs: 201.5 },
-    { label: '04 Sep (Jumat Berkah)', date: '04 Sep', fund: 'JPU (Sosial)', valueNum: 5700000, valueStr: 'Rp 5.700.000', x: 130, yDual: 81.2, yAbs: 193.3 },
-    { label: '07 Sep (Santunan & Bantuan)', date: '07 Sep', fund: 'JPU (Sosial)', valueNum: 3200000, valueStr: 'Rp 3.200.000', x: 200, yDual: 160.3, yAbs: 213.8 },
-    { label: '11 Sep (Jumat Berkah & NTT)', date: '11 Sep', fund: 'JPU (Sosial)', valueNum: 3150000, valueStr: 'Rp 3.150.000', x: 295, yDual: 161.9, yAbs: 214.2 },
-    { label: '18 Sep (Santunan & Donasi)', date: '18 Sep', fund: 'JPU (Sosial)', valueNum: 3250000, valueStr: 'Rp 3.250.000', x: 460, yDual: 158.8, yAbs: 213.3 },
-    { label: '24 Sep (Donasi Warga)', date: '24 Sep', fund: 'JPU (Sosial)', valueNum: 4750000, valueStr: 'Rp 4.750.000', x: 600, yDual: 111.2, yAbs: 201.0 },
-    { label: '25 Sep (Jumat Berkah)', date: '25 Sep', fund: 'JPU (Sosial)', valueNum: 4500000, valueStr: 'Rp 4.500.000', x: 625, yDual: 119.2, yAbs: 203.1 },
-    { label: '30 Sep (Saldo Akhir JPU)', date: '30 Sep', fund: 'JPU (Sosial)', valueNum: 4500000, valueStr: 'Rp 4.500.000', x: 740, yDual: 119.2, yAbs: 203.1, featured: true },
-  ];
+  // Line 2: Dana Sosial - Jumat Peduli Umat (JPU November 2026 belum dirilis)
+  const rawJpu = [];
 
   const pointsKasMasjid = rawKasMasjid.map(p => ({ ...p, y: scaleMode === 'dual' ? p.yDual : p.yAbs }));
   const pointsJpu = rawJpu.map(p => ({ ...p, y: scaleMode === 'dual' ? p.yDual : p.yAbs }));
@@ -45,16 +34,16 @@ export default function PublicCashflowChart() {
   const pathDKas = `M ${pointsKasMasjid[0].x} ${pointsKasMasjid[0].y} ` + pointsKasMasjid.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
   const fillDKas = `${pathDKas} L ${pointsKasMasjid[pointsKasMasjid.length - 1].x} 240 L ${pointsKasMasjid[0].x} 240 Z`;
 
-  const pathDJpu = `M ${pointsJpu[0].x} ${pointsJpu[0].y} ` + pointsJpu.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
-  const fillDJpu = `${pathDJpu} L ${pointsJpu[pointsJpu.length - 1].x} 240 L ${pointsJpu[0].x} 240 Z`;
+  const pathDJpu = pointsJpu.length > 0 ? `M ${pointsJpu[0].x} ${pointsJpu[0].y} ` + pointsJpu.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ') : '';
+  const fillDJpu = pointsJpu.length > 0 ? `${pathDJpu} L ${pointsJpu[pointsJpu.length - 1].x} 240 L ${pointsJpu[0].x} 240 Z` : '';
 
   const xDateLabels = [
-    { label: '01 Sep', x: 60 },
-    { label: '07 Sep', x: 200 },
-    { label: '15 Sep', x: 390 },
-    { label: '22 Sep', x: 555 },
-    { label: '25 Sep', x: 625 },
-    { label: '30 Sep', x: 740 },
+    { label: '01 Nov', x: 60 },
+    { label: '06 Nov', x: 195 },
+    { label: '13 Nov', x: 355 },
+    { label: '18 Nov', x: 470 },
+    { label: '22 Nov', x: 560 },
+    { label: '30 Nov', x: 740 },
   ];
 
   return (
@@ -64,29 +53,29 @@ export default function PublicCashflowChart() {
           <div className="public-chart-top">
             <div>
               <div className="transparency-hero-label" style={{ color: '#c9a55a', marginBottom: '6px' }}>
-                <span className="fin-line" style={{ background: '#c9a55a' }}></span> PERJALANAN ARUS KAS &amp; DANA SOSIAL
+                <span className="fin-line" style={{ background: '#c9a55a' }}></span> PERJALANAN ARUS KAS MASJID
               </div>
               <h3 id="chart-heading" className="public-chart-title">
-                Grafik Saldo Harian: Kas Masjid &amp; JPU (September 2026)
+                Grafik Saldo Harian: Kas Masjid (November 2026)
               </h3>
               <p className="public-chart-desc">
                 {scaleMode === 'dual'
-                  ? 'Mode Skala Ganda (Seimbang): Masing-masing kurva menggunakan skala proporsional sehingga fluktuasi terlihat jelas.'
-                  : 'Mode Skala Absolut: Ditampilkan dalam 1 sumbu perbandingan nominal mutlak (Rp 0 – 25 Juta).'}
+                  ? 'Mode Skala Fokus (Rp 8 – 18 Juta): Pergerakan saldo Kas Masjid selama November 2026 ditampilkan lebih detail.'
+                  : 'Mode Skala Absolut: Ditampilkan dalam sumbu perbandingan nominal mutlak (Rp 0 – 25 Juta).'}
               </p>
             </div>
 
             {/* Total Balance Badges */}
             <div className="public-chart-badges-container">
               <div className="public-chart-stat-badge" style={{ borderLeft: '3px solid #c9a55a' }}>
-                <span className="badge-kicker">KAS MASJID (30 SEP)</span>
-                <strong className="badge-val" style={{ color: '#c9a55a' }}>Rp 14.850.208</strong>
-                <span className="badge-growth">Operasional &amp; Renovasi</span>
+                <span className="badge-kicker">KAS MASJID (30 NOV)</span>
+                <strong className="badge-val" style={{ color: '#c9a55a' }}>Rp 9.409.860</strong>
+                <span className="badge-growth">Operasional &amp; Bisyaroh</span>
               </div>
               <div className="public-chart-stat-badge" style={{ borderLeft: '3px solid #06b6d4' }}>
-                <span className="badge-kicker">DANA JPU (30 SEP)</span>
-                <strong className="badge-val" style={{ color: '#38bdf8' }}>Rp 4.500.000</strong>
-                <span className="badge-growth">Sosial &amp; Santunan</span>
+                <span className="badge-kicker">DANA JPU (PER 31 OKT)</span>
+                <strong className="badge-val" style={{ color: '#38bdf8' }}>Rp 5.050.000</strong>
+                <span className="badge-growth">Menunggu rilis JPU Nov</span>
               </div>
             </div>
           </div>
@@ -109,9 +98,9 @@ export default function PublicCashflowChart() {
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
-                  title="Tampilkan kedua grafik secara proporsional dan seimbang"
+                  title="Tampilkan fluktuasi saldo Kas Masjid secara lebih detail (8–18 jt)"
                 >
-                  ⚖️ Skala Seimbang (Dual Axis)
+                  ⚖️ Skala Fokus (8–18 jt)
                 </button>
                 <button
                   type="button"
@@ -154,26 +143,24 @@ export default function PublicCashflowChart() {
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#c9a55a' }}></span>
                 Kas Masjid {showKasMasjid ? '✓' : '—'}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowJpu(!showJpu)}
+              <span
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: showJpu ? 'rgba(6, 182, 212, 0.15)' : 'rgba(255,255,255,0.05)',
-                  border: showJpu ? '1px solid #06b6d4' : '1px solid rgba(255,255,255,0.15)',
-                  color: showJpu ? '#67e8f9' : 'rgba(255,255,255,0.4)',
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px dashed rgba(6, 182, 212, 0.35)',
+                  color: 'rgba(103, 232, 249, 0.7)',
                   padding: '5px 12px',
                   borderRadius: '16px',
-                  cursor: 'pointer',
                   fontSize: '12px',
                   fontWeight: 600,
                 }}
+                title="Laporan Dana Sosial JPU November 2026 belum dirilis oleh Bendahara"
               >
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06b6d4' }}></span>
-                Dana JPU {showJpu ? '✓' : '—'}
-              </button>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#06b6d4', opacity: 0.6 }}></span>
+                Dana JPU (Nov: Menunggu Rilis)
+              </span>
             </div>
 
             {hoveredPoint ? (
@@ -182,13 +169,13 @@ export default function PublicCashflowChart() {
               </div>
             ) : (
               <div style={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }}>
-                {scaleMode === 'dual' ? '💡 Sumbu kiri (Emas): Kas Masjid · Sumbu kanan (Cyan): JPU' : '💡 Sumbu kiri: Skala nominal gabungan 0 - 25 Jt'}
+                {scaleMode === 'dual' ? '💡 Sumbu kiri (Emas): Kas Masjid (Rp 8 – 18 Jt)' : '💡 Sumbu kiri: Skala nominal 0 - 25 Jt'}
               </div>
             )}
           </div>
 
           <div className="public-svg-chart-wrapper">
-            <svg viewBox="0 0 800 270" className="public-svg-chart" width="100%" height="auto" aria-label="Grafik pergerakan saldo kas harian dan JPU">
+            <svg viewBox="0 0 800 270" className="public-svg-chart" width="100%" height="auto" aria-label="Grafik pergerakan saldo kas harian">
               <defs>
                 <linearGradient id="kasChartGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#c9a55a" stopOpacity="0.22" />
@@ -226,11 +213,11 @@ export default function PublicCashflowChart() {
               {scaleMode === 'dual' ? (
                 <>
                   {[
-                    { label: 'Rp 14 jt', y: 230 },
-                    { label: 'Rp 16,5 jt', y: 182.5 },
-                    { label: 'Rp 19 jt', y: 135 },
-                    { label: 'Rp 21,5 jt', y: 87.5 },
-                    { label: 'Rp 24 jt', y: 40 },
+                    { label: 'Rp 8 jt', y: 230 },
+                    { label: 'Rp 10,5 jt', y: 182.5 },
+                    { label: 'Rp 13 jt', y: 135 },
+                    { label: 'Rp 15,5 jt', y: 87.5 },
+                    { label: 'Rp 18 jt', y: 40 },
                   ].map((item, idx) => (
                     <text
                       key={`left-${idx}`}
@@ -244,8 +231,8 @@ export default function PublicCashflowChart() {
                     </text>
                   ))}
 
-                  {/* Y-Axis Value Labels (Right = JPU in Cyan) */}
-                  {[
+                  {/* Y-Axis Value Labels (Right = JPU in Cyan when JPU data is available) */}
+                  {hasJpuData && [
                     { label: 'Rp 1,0 jt', y: 230 },
                     { label: 'Rp 2,4 jt', y: 182.5 },
                     { label: 'Rp 3,8 jt', y: 135 },
@@ -346,7 +333,7 @@ export default function PublicCashflowChart() {
               )}
 
               {/* ── LINE 2: DANA SOSIAL JPU ── */}
-              {showJpu && (
+              {hasJpuData && showJpu && pointsJpu.length > 0 && (
                 <>
                   <path d={fillDJpu} fill="url(#jpuChartGradient)" />
                   <path

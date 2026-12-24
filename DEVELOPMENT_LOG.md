@@ -11,17 +11,59 @@
 
 | Parameter | Status Terkini | Catatan |
 | :--- | :--- | :--- |
-| **Terakhir Diperbarui** | **16 Oktober 2026, Pukul 16:50 WIB** | Update komprehensif UI/UX Mobile HijrahApp & Buku Panduan |
+| **Terakhir Diperbarui** | **17 Oktober 2026, Pukul 09:45 WIB** | Floating Install App PWA & Master Skill UI/UX Mobile |
 | **Test Suite Automated** | **210 / 210 Passed (100% Pass, 0 Fail)** | Menjalankan `npm test` dengan Node test runner built-in |
 | **Server Pengembangan** | **Aktif di Port 5173 (`http://localhost:5173`)** | Vite Dev Server siap preview |
 | **Penyelarasan Keuangan** | **100% Selaras (September 2026)** | Kas: Rp 14.850.208 · JPU: Rp 4.500.000 · Total: Rp 19.350.208 |
-| **Mobile Version** | **Overhaul Selesai (Pola HijrahApp)** | Floating Island Nav, All-in-One Hero, Compact Cards |
+| **Mobile Version** | **HijrahApp Pattern + Floating Install Pill** | Floating Island Nav + Floating Install Pill + Modal Panduan |
 | **Buku Panduan Pengguna** | **Selesai (`docs/PANDUAN_PENGGUNA_ALIKHLAS_CGV.md`)** | Siap dibagikan ke DKM, TPQ, Warga, dan Wali Santri |
 | **Keamanan Data TPQ** | **Private Vault Terkunci Aman** | Sesuai batas kontrak `AGENTS.md` (tidak ada data anak di frontend) |
 
 ---
 
 ## 🕒 Riwayat Log Pengembangan Kronologis
+
+---
+
+### 📅 Sesi 17 Oktober 2026
+
+#### ⏰ Pukul 09:25 – 09:45 WIB: Pemulihan & Penyempurnaan Floating Install App & Konsolidasi Master Skill Mobile UI/UX
+
+**Latar Belakang:**
+- Tombol/banner floating install app sempat tidak muncul pada update terbaru karena kondisi browser (`beforeinstallprompt` event timing) dan dismissal flag di localStorage yang permanen tanpa fallback floating trigger.
+- Pengguna meminta untuk menambahkan kembali floating install app yang selalu siap diakses.
+- Pengguna meminta penyatuan seluruh panduan/skill UI/UX mobile ke dalam 1 master skill yang siap digunakan untuk project-project mendatang.
+
+**Detail Solusi & Implementasi:**
+1. **Penyempurnaan PWA Floating Install Experience (`src/components/common/PWAInstallPrompt.jsx` & `src/styles/pwaInstallPrompt.css`):**
+   - **Persistent Floating Pill (`pwa-floating-btn`):** Pil melayang elegan dengan icon smartphone, teks *"Pasang App | Akses Cepat"*, dan animasi pulse emas. Selalu tampil melayang di pojok kanan bawah di atas bottom dock pada perangkat mobile (`bottom: calc(84px + env(safe-area-inset-bottom))`).
+   - **Welcoming Banner (`pwa-install-banner`):** Muncul lembut saat pertama kali berkunjung. Jika tombol "✕" diklik, banner tertutup namun pil melayang tetap aktif sehingga pengguna tidak pernah kehilangan akses pasang aplikasi.
+   - **Interactive Multi-Platform Guide Modal (`pwa-modal-card`):** Modal interaktif lengkap dengan tab navigasi perangkat:
+     - 🤖 **Android (Chrome):** Panduan 1-klik / menu titik tiga ⋮ -> Tambah ke Layar Utama.
+     - 🍎 **iPhone / iPad (Safari):** Panduan visual Tombol Share ⎘ -> "Tambah ke Layar Utama" (Add to Home Screen ➕).
+     - 💻 **Komputer / Laptop:** Panduan klik ikon pasang di bilah alamat URL Chrome/Edge.
+   - **Drawer Navigation Integration (`src/components/website/Header.jsx`):** Menambahkan tombol *"📱 Pasang Aplikasi di HP (PWA)"* di dalam drawer menu mobile yang memicu modal panduan via custom event `open-pwa-install-prompt`.
+   - **Z-Index & Clearance Harmony:** Memastikan seluruh elemen banner dan floating button melayang bebas tanpa menimpa atau tertimpa `mobile-bottom-nav` (`z-index: 58` untuk floating pill, `z-index: 65` untuk banner, `z-index: 10000` untuk modal).
+   - **Standalone Mode Guard:** Tersembunyi otomatis jika aplikasi sudah berjalan dalam mode standalone (terpasang).
+
+2. **Pembuatan Master Skill Mobile UI/UX Global & Workspace (`mobile-ui-ux`):**
+   - Dibuat di lokasi konfigurasi global: `C:\Users\lenovo\.gemini\config\skills\mobile-ui-ux\SKILL.md` (berlaku untuk semua project mendatang di IDE).
+   - Dicadangkan di workspace repository: `.agents/skills/mobile-ui-ux/SKILL.md` (tersimpan dalam version control project).
+   - Memuat panduan komprehensif:
+     - Thumb-zone ergonomics (One-thumb reachability, pembagian 4 zona jangkauan).
+     - Safe Area Insets (`env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`, Notch, Dynamic Island).
+     - Unit viewport modern (`100dvh` / `svh` vs legacy `100vh`).
+     - Pencegahan iOS Auto-Zoom (standar input font-size ≥ 16px).
+     - Standar Touch Target (Apple HIG 44×44px, Material 48×48px, jarak aman 8px, feedback instan `:active { transform: scale(0.96); }`).
+     - Arsitektur Navigasi Mobile (Floating Island Dock HijrahApp, Bottom Sheet dengan handle drag, Collapsible App Bar).
+     - Fluid Mobile Typography (`clamp()`) dan kontras tinggi tahan silau outdoor (WCAG AAA 7:1 & AA 4.5:1).
+     - Pola PWA Offline & Multi-Platform Install.
+     - Checklist audit pre-flight 15 poin sebelum rilis mobile.
+     - Template kode siap pakai (CSS Tokens, Floating Dock React, Floating Pill, Safe Area utils).
+
+**Hasil Pengujian:**
+- Browser automated testing (`browser_subagent`): Memvalidasi tampilan desktop & mobile (390x844), penutupan banner, kemunculan pil melayang, pembukaan modal panduan, peralihan tab Android/iOS/Desktop, dan tombol menu drawer.
+- Test Suite: **210 / 210 tes passing (100% PASS, 0 fail)**.
 
 ---
 

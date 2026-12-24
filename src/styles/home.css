@@ -3706,6 +3706,763 @@
   text-decoration: underline;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────────
+   ★ Kajian Flyer Thumbnail Preview & Click-to-Zoom Lightbox
+   ────────────────────────────────────────────────────────────────────────── */
+.program-flyer-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 14px;
+  border: 1px solid rgba(12, 43, 29, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0c2b1d;
+  aspect-ratio: 4 / 3;
+  cursor: zoom-in;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.program-flyer-preview:hover,
+.program-flyer-preview:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(201, 165, 90, 0.7);
+  box-shadow: 0 10px 24px rgba(12, 43, 29, 0.16);
+  outline: none;
+}
+
+.program-flyer-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.program-flyer-preview:hover img {
+  transform: scale(1.03);
+}
+
+.program-flyer-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(12, 43, 29, 0.88);
+  color: #f3e3b6;
+  border: 1px solid rgba(201, 165, 90, 0.55);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+}
+
+.program-flyer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 18, 12, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.program-flyer-modal-card {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0c2b1d;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.program-flyer-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #0c2b1d, #13422d);
+  border-bottom: 1px solid rgba(201, 165, 90, 0.3);
+  color: #faf6f0;
+}
+
+.program-flyer-modal-head strong {
+  display: block;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  color: #f3e3b6;
+}
+
+.program-flyer-modal-head span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: rgba(250, 246, 240, 0.8);
+}
+
+.program-flyer-modal-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 90, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.program-flyer-modal-close:hover,
+.program-flyer-modal-close:focus-visible {
+  background: #c9a55a;
+  color: #0c2b1d;
+  outline: none;
+}
+
+.program-flyer-modal-body {
+  overflow-y: auto;
+  background: #081c13;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.program-flyer-modal-body img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ── Kitab Summary Card Strip & Rich 2-Column Detail Modal ── */
+.program-kitab-box {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(12, 43, 29, 0.045);
+  border-left: 3px solid #c9a55a;
+}
+
+.program-kitab-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8a6200;
+  margin-bottom: 2px;
+}
+
+.program-kitab-title {
+  display: block;
+  font-size: 0.88rem;
+  color: #0c2b1d;
+  line-height: 1.3;
+}
+
+.program-kitab-author {
+  display: block;
+  font-size: 0.78rem;
+  color: #4b5d53;
+  margin-top: 2px;
+}
+
+.program-topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.program-topic-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #0f4c2f;
+  background: #e8f5ee;
+  border: 1px solid rgba(15, 97, 48, 0.18);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.program-card-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.program-summary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 165, 90, 0.65);
+  background: #fdf9ef;
+  color: #0c2b1d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.program-summary-btn:hover,
+.program-summary-btn:focus-visible {
+  background: #f6ead0;
+  border-color: #c9a55a;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.program-flyer-modal-card--rich {
+  width: min(920px, 100%);
+}
+
+.program-flyer-modal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 18px;
+  align-items: start;
+  background: #f9f7f2;
+  padding: 18px;
+}
+
+.program-flyer-modal-media {
+  background: #081c13;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(12, 43, 29, 0.12);
+}
+
+.program-flyer-modal-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #1f2e26;
+}
+
+.modal-kitab-badge {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0c2b1d, #164831);
+  color: #faf6f0;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+}
+
+.modal-kitab-kicker {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f3e3b6;
+  margin-bottom: 4px;
+}
+
+.modal-kitab-badge h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.modal-kitab-badge p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: rgba(250, 246, 240, 0.85);
+}
+
+.modal-kitab-section h5 {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0c2b1d;
+}
+
+.modal-kitab-section p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: #33463c;
+}
+
+.modal-kitab-section ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #2c3e34;
+}
+
+.modal-kitab-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf6e3;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #4f3b0d;
+}
+
+.modal-kitab-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #0c2b1d;
+  color: #f3e3b6;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-kitab-cta:hover {
+  background: #164831;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 767px) {
+  .program-flyer-modal-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 14px;
+  }
+}
+
+/* ── Program Card Activity Photo Gallery & Modal Switcher ── */
+.program-gallery-strip {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f6f4ee;
+  border: 1px solid rgba(12, 43, 29, 0.08);
+}
+
+.program-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #0c2b1d;
+}
+
+.program-gallery-head small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #556b5e;
+  background: rgba(12, 43, 29, 0.07);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.program-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.program-gallery-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(12, 43, 29, 0.14);
+  background: #0c2b1d;
+  cursor: zoom-in;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.program-gallery-thumb:hover,
+.program-gallery-thumb:focus-visible {
+  transform: translateY(-2px);
+  border-color: #c9a55a;
+  box-shadow: 0 6px 14px rgba(12, 43, 29, 0.16);
+  outline: none;
+}
+
+.program-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.program-flyer-modal-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-media-caption {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #3d5247;
+  text-align: center;
+  font-weight: 600;
+}
+
+.modal-media-thumbs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.modal-media-thumb-btn {
+  position: relative;
+  width: 62px;
+  height: 50px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #0c2b1d;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-media-thumb-btn:hover,
+.modal-media-thumb-btn.is-active {
+  opacity: 1;
+  border-color: #c9a55a;
+  transform: translateY(-1px);
+}
+
+.modal-media-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-media-thumb-btn span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(12, 43, 29, 0.88);
+  color: #f3e3b6;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 1px 0;
+}
+
+/* ── Agenda Pendidikan Silent Video Preview & Kata Pengantar Modal ── */
+.agenda-silent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0c2b1d;
+  background: rgba(201, 165, 90, 0.2);
+  border: 1px solid rgba(201, 165, 90, 0.5);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.agenda-card-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agenda-video-preview {
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #081c13;
+  border: 1px solid rgba(12, 43, 29, 0.16);
+}
+
+.agenda-video-player {
+  width: 100%;
+  max-height: 360px;
+  display: block;
+  background: #081c13;
+}
+
+.agenda-modal-video-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.agenda-modal-video-wrap .agenda-video-player {
+  max-height: 68vh;
+  border-radius: 12px;
+  border: 1px solid rgba(12, 43, 29, 0.2);
+}
+
+.agenda-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 165, 90, 0.65);
+  background: linear-gradient(135deg, #0c2b1d, #164831);
+  color: #f3e3b6;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.agenda-detail-btn:hover,
+.agenda-detail-btn:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(12, 43, 29, 0.2);
+  outline: none;
+}
+
+.agenda-intro-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(12, 43, 29, 0.1);
+}
+
+.agenda-intro-prose p {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.65;
+  color: #24362c;
+}
+
+.agenda-poster-preview-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 165, 90, 0.55);
+  background: #fdf9ef;
+  color: #0c2b1d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.agenda-poster-preview-btn:hover {
+  background: #f6ead0;
+  transform: translateY(-1px);
+}
+
+.agenda-poster-preview-btn img {
+  width: 52px;
+  height: 52px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.agenda-modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.agenda-modal-tabs button {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(12, 43, 29, 0.18);
+  background: #ffffff;
+  color: #2c3e34;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agenda-modal-tabs button.is-active {
+  background: #0c2b1d;
+  color: #f3e3b6;
+  border-color: #c9a55a;
+}
+
+/* ── Public TPQ Promotional Showcase Grid & Poster Modal ── */
+.tpq-promo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.tpq-promo-card {
+  background: #ffffff;
+  border: 1px solid rgba(12, 43, 29, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 26px rgba(12, 43, 29, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tpq-promo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #0c2b1d;
+}
+
+.tpq-promo-head strong {
+  font-size: 0.96rem;
+}
+
+.tpq-promo-head span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #6b5314;
+  background: #fdf6e3;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.tpq-promo-poster-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(12, 43, 29, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0c2b1d;
+  cursor: zoom-in;
+}
+
+.tpq-promo-poster-btn img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.tpq-promo-video {
+  width: 100%;
+  max-height: 420px;
+  border-radius: 12px;
+  background: #081c13;
+  display: block;
+}
+
+.tpq-promo-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8f6f0;
+  border-left: 3px solid #c9a55a;
+}
+
+.tpq-promo-intro p {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: #2e4036;
+  white-space: pre-line;
+}
+
+.tpq-poster-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 18, 12, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.tpq-poster-modal-card {
+  width: min(920px, 100%);
+  max-height: 92vh;
+  background: #0c2b1d;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 165, 90, 0.5);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tpq-poster-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #f3e3b6;
+}
+
+.tpq-poster-modal-head button {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 90, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tpq-poster-modal-body {
+  overflow-y: auto;
+  padding: 12px;
+  background: #081c13;
+}
+
+.tpq-poster-modal-body img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .tpq-promo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
 

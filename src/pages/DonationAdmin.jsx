@@ -129,9 +129,9 @@ export default function DonationAdmin() {
               <strong>a.n. Masjid Al Ikhlas Cipta Green Ville</strong><br />
               Rekening utama penerimaan infaq dan donasi jamaah. Seluruh saldo terhubung ke laporan buku kas bulanan DKM.<br /><br />
               <strong>Kontak Konfirmasi Transfer (WhatsApp):</strong><br />
-              <a href="https://wa.me/6281375410997" target="_blank" rel="noopener noreferrer" style={{ color: '#0c2b1d', fontWeight: 600, textDecoration: 'none' }}>
-                +62 813-7541-0997
-              </a> (Zulhendy Masruddin - Bendahara DKM)
+              <a href="https://wa.me/62811170014" target="_blank" rel="noopener noreferrer" style={{ color: '#0c2b1d', fontWeight: 600, textDecoration: 'none' }}>
+                +62 811-170-014
+              </a> (Bambang S. - Bendahara DKM)
             </div>
           </div>
 

@@ -20,14 +20,15 @@ import '../styles/dashboard.css';
 import '../styles/financeAdmin.css';
 
 export default function Finance() {
-  const [selectedPeriodKey, setSelectedPeriodKey] = useState('september2026');
+  const [selectedPeriodKey, setSelectedPeriodKey] = useState('november2026');
   const { data: apiData, isLoading: isApiLoading } = useFinanceData();
-  const periodIso = selectedPeriodKey === 'september2026' ? '2026-09-01' : selectedPeriodKey === 'agustus2026' ? '2026-08-01' : selectedPeriodKey === 'mei2026' ? '2026-05-01' : '2026-06-01';
+  const periodIso = selectedPeriodKey === 'november2026' ? '2026-11-01' : selectedPeriodKey === 'oktober2026' ? '2026-10-01' : selectedPeriodKey === 'september2026' ? '2026-09-01' : selectedPeriodKey === 'agustus2026' ? '2026-08-01' : selectedPeriodKey === 'mei2026' ? '2026-05-01' : '2026-06-01';
   const financeLive = useSupabaseFinanceReadModel('dkm', periodIso);
 
-  const activePeriod = financePeriods[selectedPeriodKey] || financePeriods.september2026;
+  const activePeriod = financePeriods[selectedPeriodKey] || financePeriods.november2026;
   const fallbackData = {
     period: activePeriod.label,
+    updatedAt: activePeriod.updatedAt,
     totalIn: activePeriod.kasMasuk,
     totalOut: activePeriod.kasKeluar,
     endingBalance: activePeriod.saldoAkhir,
@@ -125,6 +126,8 @@ export default function Finance() {
                 boxShadow: 'var(--db-sh-sm)',
               }}
             >
+              <option value="november2026">November 2026 (Disahkan Bendahara DKM)</option>
+              <option value="oktober2026">Oktober 2026 (Disahkan Bendahara DKM)</option>
               <option value="september2026">September 2026 (Disahkan Bendahara DKM)</option>
               <option value="agustus2026">Agustus 2026 (Disahkan Bendahara DKM)</option>
               <option value="juni2026">Juni 2026 (Arsip Internal)</option>
@@ -166,9 +169,9 @@ export default function Finance() {
             <div className="fin-info-value">
               a.n. Masjid Al Ikhlas Cipta Green Ville<br /><br />
               <strong>Konfirmasi Transfer:</strong><br />
-              <a href="https://wa.me/6281375410997" target="_blank" rel="noopener noreferrer" style={{ color: '#0c2b1d', fontWeight: 600, textDecoration: 'none' }}>
-                +62 813-7541-0997
-              </a> (Zulhendy Masruddin)
+              <a href="https://wa.me/62811170014" target="_blank" rel="noopener noreferrer" style={{ color: '#0c2b1d', fontWeight: 600, textDecoration: 'none' }}>
+                +62 811-170-014
+              </a> (Bambang S. - Bendahara DKM)
             </div>
           </div>
 

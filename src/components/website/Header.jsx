@@ -175,6 +175,16 @@ export default function Header({ navItems = defaultNavItems, ctaHref = '/donasi'
           </nav>
 
           <div className="mobile-menu-footer-actions">
+            <button
+              type="button"
+              className="mobile-menu-install-btn"
+              onClick={() => {
+                closeMenu();
+                window.dispatchEvent(new CustomEvent('open-pwa-install-prompt'));
+              }}
+            >
+              <span>📱</span> Pasang Aplikasi di HP (PWA)
+            </button>
             <a 
               href="https://wa.me/6281375410997?text=Assalamu'alaikum%20DKM%20Masjid%20Al%20Ikhlas%20CGV" 
               target="_blank" 

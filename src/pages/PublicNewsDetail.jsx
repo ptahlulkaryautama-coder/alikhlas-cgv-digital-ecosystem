@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Footer from '../components/website/Footer.jsx';
 import Header from '../components/website/Header.jsx';
@@ -17,9 +17,145 @@ const CAT_COLORS = {
   Qurban:   { bg: '#FFF0E8', text: '#A63D1A' },
 };
 
+function renderInlineBold(text, keyPrefix = 'b') {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={`${keyPrefix}-${idx}`}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+}
+
+function renderInlineText(text, { boldLeadIn = false } = {}) {
+  const hasExplicitBold = /\*\*[^*]+\*\*/.test(text);
+  if (boldLeadIn && !hasExplicitBold) {
+    const colonIdx = text.indexOf(':');
+    if (colonIdx > 0 && colonIdx <= 60) {
+      const lead = text.slice(0, colonIdx + 1);
+      const rest = text.slice(colonIdx + 1);
+      return (
+        <>
+          <strong>{lead}</strong>
+          {rest}
+        </>
+      );
+    }
+  }
+  if (boldLeadIn && hasExplicitBold) {
+    const colonIdx = text.indexOf(':');
+    if (colonIdx > 0 && colonIdx <= 60 && !text.slice(0, colonIdx).includes('**')) {
+      const lead = text.slice(0, colonIdx + 1);
+      const rest = text.slice(colonIdx + 1);
+      return (
+        <>
+          <strong>{lead}</strong>
+          {renderInlineBold(rest, 'lead')}
+        </>
+      );
+    }
+  }
+  return renderInlineBold(text);
+}
+
+function isSectionHeading(line) {
+  if (line.startsWith('## ')) return true;
+  if (line.length > 85 || line.endsWith('.') || line.endsWith(',')) return false;
+  if (/^[•\-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) return false;
+  const upperWords = line
+    .split(/\s+/)
+    .filter((w) => /[A-Z]{2,}/.test(w) && w === w.toUpperCase());
+  return upperWords.length >= 2 && /^[A-Z]/.test(line);
+}
+
+function parseArticleBlocks(rawBody) {
+  if (!rawBody) return [];
+  const lines = rawBody.split(/\r?\n/);
+  const blocks = [];
+  let paragraphLines = [];
+  let currentList = null;
+
+  const flushParagraph = () => {
+    if (paragraphLines.length > 0) {
+      const joined = paragraphLines.join(' ').trim();
+      if (joined) {
+        blocks.push({ type: 'paragraph', text: joined });
+      }
+      paragraphLines = [];
+    }
+  };
+
+  const flushList = () => {
+    if (currentList) {
+      blocks.push(currentList);
+      currentList = null;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+
+    if (line.startsWith('## ')) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: 'heading', text: line.slice(3).trim() });
+      continue;
+    }
+
+    if (/^(Assalamu['’]alaikum|Wassalamu['’]alaikum)/i.test(line)) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: 'greeting', text: line });
+      continue;
+    }
+
+    if (/^[•\-]\s+/.test(line)) {
+      flushParagraph();
+      const item = line.replace(/^[•\-]\s+/, '').trim();
+      if (!currentList || currentList.type !== 'ul') {
+        flushList();
+        currentList = { type: 'ul', items: [] };
+      }
+      currentList.items.push(item);
+      continue;
+    }
+
+    if (/^\d+\.\s+/.test(line)) {
+      flushParagraph();
+      const item = line.replace(/^\d+\.\s+/, '').trim();
+      if (!currentList || currentList.type !== 'ol') {
+        flushList();
+        currentList = { type: 'ol', items: [] };
+      }
+      currentList.items.push(item);
+      continue;
+    }
+
+    if (isSectionHeading(line)) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: 'heading', text: line });
+      continue;
+    }
+
+    flushList();
+    paragraphLines.push(line);
+  }
+
+  flushParagraph();
+  flushList();
+  return blocks;
+}
+
 export default function PublicNewsDetail() {
   const { slug } = useParams();
   const { articles: publicArticles } = usePublicArticles();
+  const [lightboxImg, setLightboxImg] = useState(null);
 
   const article = useMemo(() => {
     return publicArticles.find((item) => item.slug === slug) ?? null;
@@ -68,6 +204,16 @@ export default function PublicNewsDetail() {
         href: '/program',
       };
     }
+    if (article.category === 'Ramadhan') {
+      return {
+        title: 'Ambil Bagian dalam Semarak Ramadhan 1448 H',
+        description: 'Salurkan infaq & sedekah terbaik Anda melalui BSI 1500600069 atau QRIS Masjid Al Ikhlas CGV, lalu konfirmasi via WhatsApp ke Bapak Bambang S. (+62 811-170-014).',
+        label: article.ctaLabel || 'Salurkan Infaq Ramadhan 1448 H',
+        href: article.ctaHref || '/donasi',
+        waHref: `https://wa.me/62811170014?text=${encodeURIComponent("Assalamu'alaikum Pak Bambang S., saya ingin konfirmasi infaq/donasi Program Ramadhan 1448 H Masjid Al Ikhlas CGV.")}`,
+        waLabel: 'Konfirmasi WA · Bambang S.',
+      };
+    }
     if (article.category === 'Sosial' || article.category === 'Donasi') {
       return {
         title: 'Salurkan Donasi & Sedekah Warga',
@@ -110,10 +256,10 @@ export default function PublicNewsDetail() {
 
   const catStyle = CAT_COLORS[article.category];
 
-  // Format paragraphs from body text
-  const bodyParagraphs = article.body
-    ? article.body.trim().split(/\n\s*\n/).filter(Boolean)
-    : [];
+  // Format structured blocks (headings, greetings, lists, paragraphs) from body text
+  const articleBlocks = useMemo(() => {
+    return parseArticleBlocks(article?.body || '');
+  }, [article]);
 
   return (
     <div className="home-page">
@@ -182,11 +328,43 @@ export default function PublicNewsDetail() {
               </blockquote>
             )}
 
-            {/* Body content — cleanly parsed paragraphs */}
+            {/* Body content — structured headings, lists, and paragraphs */}
             <article className="news-detail-content" aria-label={`Isi artikel: ${article.title}`}>
-              {bodyParagraphs.map((paraText, idx) => (
-                <p key={idx}>{paraText}</p>
-              ))}
+              {articleBlocks.map((block, idx) => {
+                if (block.type === 'heading') {
+                  return (
+                    <h3 key={idx} className="news-detail-subheading">
+                      {renderInlineText(block.text)}
+                    </h3>
+                  );
+                }
+                if (block.type === 'greeting') {
+                  return (
+                    <p key={idx} className="news-detail-greeting">
+                      {block.text}
+                    </p>
+                  );
+                }
+                if (block.type === 'ul') {
+                  return (
+                    <ul key={idx} className="news-detail-list">
+                      {block.items.map((item, i) => (
+                        <li key={i}>{renderInlineText(item, { boldLeadIn: true })}</li>
+                      ))}
+                    </ul>
+                  );
+                }
+                if (block.type === 'ol') {
+                  return (
+                    <ol key={idx} className="news-detail-olist">
+                      {block.items.map((item, i) => (
+                        <li key={i}>{renderInlineText(item, { boldLeadIn: true })}</li>
+                      ))}
+                    </ol>
+                  );
+                }
+                return <p key={idx}>{renderInlineText(block.text)}</p>;
+              })}
             </article>
 
             {/* Tags */}
@@ -201,16 +379,27 @@ export default function PublicNewsDetail() {
             {/* Gallery — Render ONLY when valid galleryImages exist */}
             {galleryImages.length > 0 && (
               <section className="news-detail-gallery" aria-label="Foto kegiatan">
-                <h3 className="news-detail-gallery-title">Dokumentasi Foto Kegiatan</h3>
+                <h3 className="news-detail-gallery-title">Dokumentasi &amp; Poster Resmi</h3>
                 <div className="news-detail-gallery-grid">
                   {galleryImages.map((imgUrl, idx) => (
-                    <div key={idx} className="news-detail-gallery-item">
+                    <button
+                      key={idx}
+                      type="button"
+                      className="news-detail-gallery-item news-detail-gallery-btn"
+                      onClick={() =>
+                        setLightboxImg({
+                          src: imgUrl,
+                          alt: `Dokumentasi ${article.title} - Gambar ${idx + 1}`,
+                        })
+                      }
+                      aria-label={`Perbesar gambar ${idx + 1}`}
+                    >
                       <img
                         src={imgUrl}
                         alt={`Dokumentasi ${article.title} - Foto ${idx + 1}`}
                         loading="lazy"
                       />
-                    </div>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -225,6 +414,17 @@ export default function PublicNewsDetail() {
                   <Link to={ctaData.href} className="button button-gold" style={{ textDecoration: 'none' }}>
                     {ctaData.label}
                   </Link>
+                  {ctaData.waHref && (
+                    <a
+                      href={ctaData.waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="button button-outline"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      {ctaData.waLabel}
+                    </a>
+                  )}
                   <Link to="/kabar" className="button button-outline" style={{ textDecoration: 'none' }}>
                     Kembali ke Kabar Masjid
                   </Link>
@@ -291,6 +491,28 @@ export default function PublicNewsDetail() {
 
       </main>
       <Footer />
+
+      {lightboxImg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImg.alt}
+          onClick={() => setLightboxImg(null)}
+          className="news-lightbox-backdrop"
+        >
+          <div className="news-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="news-lightbox-close"
+              onClick={() => setLightboxImg(null)}
+              aria-label="Tutup pratinjau gambar"
+            >
+              ×
+            </button>
+            <img src={lightboxImg.src} alt={lightboxImg.alt} className="news-lightbox-img" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
