@@ -2,8 +2,8 @@ import React from 'react';
 
 export default function ReportSummary() {
   const kpis = [
-    { label: 'TOTAL DOKUMEN', value: '12', hint: 'Arsip terdaftar', icon: '📁' },
-    { label: 'LAPORAN KEUANGAN', value: '5', hint: 'Rekapitulasi kas', icon: '💰' },
+    { label: 'TOTAL DOKUMEN', value: '14', hint: 'Arsip terdaftar', icon: '📁' },
+    { label: 'LAPORAN KEUANGAN', value: '7', hint: 'Rekapitulasi kas', icon: '💰' },
     { label: 'SK & SURAT KEPUTUSAN', value: '4', hint: 'Dokumen legalitas', icon: '📋' },
     { label: 'NOTULEN RAPAT', value: '3', hint: 'Musyawarah DKM', icon: '📝' },
   ];

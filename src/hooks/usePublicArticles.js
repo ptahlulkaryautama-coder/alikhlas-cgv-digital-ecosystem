@@ -20,7 +20,13 @@ export default function usePublicArticles(){
       .select('id,slug,title,excerpt,body,category,tags,cover_image_url,author_label,visibility,workflow_status,published_at')
       .eq('environment','production').eq('workflow_status','Siap publik').eq('visibility','Publik').is('archived_at',null)
       .order('published_at',{ascending:false}).limit(100)
-      .then(({data,error})=>{if(active&&!error&&data?.length)setState({articles:data.map(map),source:'supabase'});});
+      .then(({data,error})=>{
+        if(active&&!error&&data?.length){
+          const remote=data.map(map);
+          const remoteSlugs=new Set(remote.map((item)=>item.slug));
+          setState({articles:[...remote,...fallback.filter((item)=>!remoteSlugs.has(item.slug))],source:'supabase'});
+        }
+      });
     return()=>{active=false;};
   },[]);
   return state;

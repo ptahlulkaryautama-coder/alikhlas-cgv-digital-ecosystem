@@ -2,7 +2,7 @@
  * Topbar.jsx — Dashboard sticky top navigation bar
  */
 
-export default function Topbar({ title = 'Dashboard', subtitle, period = 'Mei 2026', onMenuToggle }) {
+export default function Topbar({ title = 'Dashboard', subtitle, period = 'Desember 2026', onMenuToggle }) {
   return (
     <header className="db-topbar">
       <div className="db-topbar-breadcrumb">

@@ -211,7 +211,7 @@ export default function SettingsAdmin() {
       title="Pengaturan"
       subtitle="Konfigurasi Tampilan &amp; Sistem"
       activeId="pengaturan"
-      period="Juli 2026"
+      period="Desember 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}

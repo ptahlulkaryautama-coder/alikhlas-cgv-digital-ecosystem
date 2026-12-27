@@ -1,11 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { kabarRepository } from '../../repositories/kabarRepository.js';
-import { tpqRepository } from '../../repositories/tpqRepository.js';
+import usePublicArticles from '../../hooks/usePublicArticles.js';
 import Container from '../common/Container.jsx';
 import Button from '../common/Button.jsx';
 
 const CAT_COLORS = {
+  Poster:   { bg: '#FDE8EC', text: '#9F1224' },
+  Renungan: { bg: '#E6F4F2', text: '#0C5B54' },
+  Hikmah:   { bg: '#FEF6E0', text: '#8A5A00' },
   TPQ:      { bg: '#E8F5EE', text: '#1A7A50' },
   Kajian:   { bg: '#FEF3E2', text: '#8A6200' },
   Sosial:   { bg: '#FDF4E3', text: '#8A6200' },
@@ -16,28 +18,27 @@ const CAT_COLORS = {
 
 export default function KabarMasjidPreview() {
   const navigate = useNavigate();
+  const { articles } = usePublicArticles();
 
   // Filter only public and published articles, sorted by date desc
   const latestArticles = React.useMemo(() => {
-    const parseIndoDate = (dateStr) => {
+    const parseIndoDate = (dateStr = '') => {
       const months = {
         'Januari': 0, 'Februari': 1, 'Maret': 2, 'April': 3, 'Mei': 4, 'Juni': 5,
         'Juli': 6, 'Agustus': 7, 'September': 8, 'Oktober': 9, 'November': 10, 'Desember': 11
       };
-      const parts = dateStr.split(' ');
-      if (parts.length !== 3) return new Date(0);
-      const day = parseInt(parts[0], 10);
-      const month = months[parts[1]] ?? 0;
-      const year = parseInt(parts[2], 10);
-      return new Date(year, month, day);
+      const parts = String(dateStr).split(' ');
+      if (parts.length === 3 && months[parts[1]] !== undefined) {
+        return new Date(parseInt(parts[2], 10), months[parts[1]], parseInt(parts[0], 10));
+      }
+      const parsed = new Date(dateStr);
+      return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
     };
 
-    const tpqSlugs = new Set(tpqRepository.getPublicNews().map((article) => article.slug));
-    return [...kabarRepository.getPublic()]
-      .filter((article) => article.category !== 'TPQ' || tpqSlugs.has(article.slug))
+    return [...articles]
       .sort((a, b) => parseIndoDate(b.date) - parseIndoDate(a.date))
       .slice(0, 3);
-  }, []);
+  }, [articles]);
 
   return (
     <section id="kabar" className="kabar-section" aria-labelledby="kabar-title">

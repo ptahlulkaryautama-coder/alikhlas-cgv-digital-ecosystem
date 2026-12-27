@@ -97,7 +97,7 @@ export default function Dashboard() {
               icon: '💵', 
               bg: 'var(--db-up-bg)', 
               name: 'Keuangan', 
-              desc: 'Buku kas keuangan, ringkasan kas masuk/keluar, &amp; saldo BSI.', 
+              desc: 'Buku kas keuangan, ringkasan kas masuk/keluar, & saldo BSI.', 
               status: finance.source === 'api' ? 'Live API' : 'Read-only',
               href: '/app/keuangan' 
             },
@@ -105,7 +105,7 @@ export default function Dashboard() {
               icon: '📂', 
               bg: 'var(--db-info-bg)', 
               name: 'Laporan & Arsip', 
-              desc: 'Dokumen transparansi bulanan, LPJ kegiatan, &amp; SK pengurus.', 
+              desc: 'Dokumen transparansi bulanan, LPJ kegiatan, & SK pengurus.', 
               status: 'Arsip Aktif',
               href: '/app/laporan' 
             },
@@ -113,15 +113,15 @@ export default function Dashboard() {
               icon: '📋', 
               bg: 'var(--db-warn-bg)', 
               name: 'Program & Kegiatan', 
-              desc: 'Jadwal pengajian rutin, 4 pilar dakwah, &amp; pemateri ustaz.', 
-              status: programs.source === 'api' ? 'Live API' : '3 Program',
+              desc: 'Jadwal pengajian rutin, 4 pilar dakwah, & pemateri ustaz.', 
+              status: programs.source === 'api' ? 'Live API' : '9 Program',
               href: '/app/program' 
             },
             { 
               icon: '📅', 
               bg: 'var(--db-teal-bg)', 
               name: 'Agenda & Kalender', 
-              desc: 'Jadwal gotong royong perumahan, rapat DKM, &amp; hari besar Islam.', 
+              desc: 'Jadwal gotong royong perumahan, rapat DKM, & hari besar Islam.', 
               status: agenda.source === 'api' ? 'Live API' : '4 Agenda',
               href: '/app/agenda' 
             },
@@ -129,7 +129,7 @@ export default function Dashboard() {
               icon: '📰', 
               bg: 'var(--db-bg-inset)', 
               name: 'Kabar Masjid', 
-              desc: 'Manajemen artikel berita warga, dokumentasi, &amp; warta jamaah.', 
+              desc: 'Manajemen artikel berita warga, dokumentasi, & warta jamaah.', 
               status: `${kabarCount} Terbit`,
               href: '/app/kabar' 
             },
@@ -137,7 +137,7 @@ export default function Dashboard() {
               icon: '💝', 
               bg: 'var(--db-down-bg)', 
               name: 'Donasi & Infaq', 
-              desc: 'Monitoring infaq bulanan, QRIS BSI resmi, &amp; konfirmasi WA.', 
+              desc: 'Monitoring infaq bulanan, QRIS BSI resmi, & konfirmasi WA.', 
               status: 'Donasi Terbuka',
               href: '/app/donasi' 
             },

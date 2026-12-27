@@ -10,6 +10,7 @@ const PublicProgram = lazy(() => import('./pages/PublicProgram.jsx'));
 const PublicAgenda = lazy(() => import('./pages/PublicAgenda.jsx'));
 const PublicNews = lazy(() => import('./pages/PublicNews.jsx'));
 const PublicNewsDetail = lazy(() => import('./pages/PublicNewsDetail.jsx'));
+const PublicQuran = lazy(() => import('./pages/PublicQuran.jsx'));
 const PublicDonation = lazy(() => import('./pages/PublicDonation.jsx'));
 const PublicContact = lazy(() => import('./pages/PublicContact.jsx'));
 const PublicTPQ = lazy(() => import('./pages/PublicTPQ.jsx'));
@@ -56,6 +57,8 @@ export default function App() {
       <Route path="/tpq/daftar" element={<PublicTPQRegister />} />
       <Route path="/kabar" element={<PublicNews />} />
       <Route path="/kabar/:slug" element={<PublicNewsDetail />} />
+      <Route path="/quran" element={<PublicQuran />} />
+      <Route path="/quran/:nomor" element={<PublicQuran />} />
       <Route path="/donasi" element={<PublicDonation />} />
       <Route path="/kontak" element={<PublicContact />} />
       <Route path="/transparansi" element={<Transparency />} />

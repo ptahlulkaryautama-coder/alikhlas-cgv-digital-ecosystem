@@ -54,7 +54,7 @@ export default function KabarAdmin() {
       title="Kabar &amp; Warta"
       subtitle="Manajemen Konten Publik · Artikel &amp; Cerita"
       activeId="kabar"
-      period="Juli 2026"
+      period="Desember 2026"
     >
       {/* ── Page Header ────────────────────────────────────────────── */}
       <div className="db-pg-header">

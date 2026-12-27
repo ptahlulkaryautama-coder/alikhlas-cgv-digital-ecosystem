@@ -2,6 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatSupabaseError, getSupabaseBrowserClient } from '../../services/supabaseClient.js';
 
 const EMPTY = { title:'',slug:'',category:'Kegiatan',excerpt:'',body:'',authorLabel:'',visibility:'Pengurus',coverImageUrl:'',tags:'' };
+const CATEGORY_PRESETS = ['Poster', 'Renungan', 'Hikmah', 'Ramadhan', 'Kajian', 'Kegiatan', 'TPQ', 'Sosial'];
+const STARTER_TEMPLATES = {
+  Poster: {
+    excerpt: '“Tulis kutipan hadits, ayat Al-Qur\'an, atau pesan singkat 1–2 kalimat di sini.”',
+    body: `Assalamu'alaikum warahmatullahi wabarakatuh,\n\nTuliskan pengantar singkat 1–2 kalimat agar jamaah langsung menangkap hikmah utama dari poster ini.\n\n## Pesan Utama (1 Menit Baca)\n\n• Poin pertama: Penjelasan singkat yang mudah dipraktikkan hari ini.\n• Poin kedua: Pengingat lembut untuk keluarga & tetangga sekitar.\n• Poin ketiga: Doa atau langkah kecil yang bisa dimulai sekarang.\n\nWassalamu'alaikum warahmatullahi wabarakatuh.`,
+  },
+  Renungan: {
+    excerpt: 'Renungan singkat 1 menit untuk menjaga hati dan semangat ibadah di tengah kesibukan.',
+    body: `Assalamu'alaikum warahmatullahi wabarakatuh,\n\nAwali dengan situasi nyata yang dekat dengan keseharian warga Cipta Greenville.\n\n## Tiga Jeda Sederhana Hari Ini\n\n• Berhenti sejenak saat adzan: Lepaskan urusan dunia untuk memenuhi panggilan Allah.\n• Baca beberapa ayat Al-Qur'an: Luangkan 5 menit tadabbur pagi atau malam.\n• Perbanyak istighfar & syukur: Hati yang tenang lahir dari kedekatan dengan-Nya.\n\nSemoga Allah memberi kita taufik dan keistiqamahan. Aamiin.\n\nWassalamu'alaikum warahmatullahi wabarakatuh.`,
+  },
+};
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,160);
 const editSlug = (value) => value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').replace(/-{2,}/g,'-').slice(0,160);
 function validate(form) {
@@ -13,8 +24,8 @@ function validate(form) {
   return errors;
 }
 
-export default function ArticleEditor({ article = null, onClose, onSaved }) {
-  const [form,setForm] = useState(article ? { title:article.title,slug:article.slug,category:article.category,excerpt:article.excerpt??'',body:article.content??'',authorLabel:article.author??'',visibility:article.visibility??'Pengurus',coverImageUrl:article.imagePath?'':article.image??'',tags:(article.tags??[]).join(', ') } : EMPTY);
+export default function ArticleEditor({ article = null, initialCategory = 'Kegiatan', onClose, onSaved }) {
+  const [form,setForm] = useState(article ? { title:article.title,slug:article.slug,category:article.category,excerpt:article.excerpt??'',body:article.content??'',authorLabel:article.author??'',visibility:article.visibility??'Pengurus',coverImageUrl:article.imagePath?'':article.image??'',tags:(article.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
   const [capability,setCapability] = useState({ writes_enabled:false,test_mode_enabled:false,media_test_enabled:false,can_write:false });
   const [message,setMessage] = useState('');
   const [saving,setSaving] = useState(false);
@@ -66,6 +77,20 @@ export default function ArticleEditor({ article = null, onClose, onSaved }) {
       <div className="article-editor-grid"><form className="article-editor-form" onSubmit={(event)=>{event.preventDefault();void save();}}>
         <div className="article-form-row"><label>Judul artikel *<input value={form.title} onChange={(e)=>update('title',e.target.value)} maxLength="180" />{errors.title&&<small role="alert">{errors.title}</small>}</label><label>Slug URL *<input value={form.slug} onChange={(e)=>update('slug',editSlug(e.target.value))} onBlur={(e)=>update('slug',slugify(e.target.value))} maxLength="160" />{errors.slug&&<small role="alert">{errors.slug}</small>}</label></div>
         <div className="article-form-row"><label>Kategori *<input value={form.category} onChange={(e)=>update('category',e.target.value)} maxLength="80" />{errors.category&&<small role="alert">{errors.category}</small>}</label><label>Akses<select value={form.visibility} onChange={(e)=>update('visibility',e.target.value)}><option>Pengurus</option><option>Publik</option></select></label></div>
+        <div className="article-preset-row" aria-label="Pilih cepat kategori feed mobile">
+          {CATEGORY_PRESETS.map((preset)=><button key={preset} type="button" className={`article-preset-chip${form.category===preset?' is-active':''}`} onClick={()=>update('category',preset)}>{preset}</button>)}
+          <button
+            type="button"
+            className="article-template-btn"
+            onClick={()=>{
+              const tpl=STARTER_TEMPLATES[form.category]||STARTER_TEMPLATES.Renungan;
+              setForm((current)=>({...current,excerpt:current.excerpt||tpl.excerpt,body:current.body||tpl.body,tags:current.tags||current.category}));
+              setMessage('Template renungan/poster dimasukkan — silakan sesuaikan isinya.');
+            }}
+          >
+            ✦ Pakai Template {form.category==='Poster'?'Poster':'Renungan'}
+          </button>
+        </div>
         <label>Ringkasan <span>{form.excerpt.length}/500</span><textarea value={form.excerpt} onChange={(e)=>update('excerpt',e.target.value)} maxLength="500" rows="3" /></label>
         <label>Isi artikel <span>{form.body.length}/30.000</span><textarea className="article-body-input" value={form.body} onChange={(e)=>update('body',e.target.value)} maxLength="30000" rows="12" /></label>
         <div className="article-form-row"><label>Nama penulis<input value={form.authorLabel} onChange={(e)=>update('authorLabel',e.target.value)} maxLength="120" /></label><label>Tags dipisahkan koma<input value={form.tags} onChange={(e)=>update('tags',e.target.value)} /></label></div>
@@ -74,7 +99,7 @@ export default function ArticleEditor({ article = null, onClose, onSaved }) {
         {message&&<p className="article-editor-message" role="status">{message}</p>}
         <div className="article-editor-actions"><button className="fin-btn" type="button" onClick={onClose}>Batal</button><button className="fin-btn fin-btn-primary" type="submit" disabled={!canSave}>{saving?'Menyimpan...':'Simpan Draft'}</button></div>
         {(!capability.writes_enabled||!capability.test_mode_enabled)&&<p className="article-editor-lock">Mode aman aktif. Penyimpanan tersedia setelah kedua kill switch artikel uji diaktifkan.</p>}
-      </form><aside className="article-live-preview" aria-label="Pratinjau artikel"><span className="db-sec-eyebrow">PREVIEW WEBSITE</span>{previewImage&&<img src={previewImage} alt="Pratinjau sampul artikel" />}<div className="article-preview-meta">{form.category||'Kategori'} · {form.authorLabel||'Nama penulis'}</div><h3>{form.title||'Judul artikel akan tampil di sini'}</h3><p className="article-preview-excerpt">{form.excerpt||'Ringkasan artikel akan tampil di sini.'}</p><div className="article-preview-body">{form.body||'Mulai tulis isi artikel untuk melihat preview.'}</div><span className="fin-pill fin-status-draft">Draft · {form.visibility}</span></aside></div>
+      </form><aside className="article-live-preview" aria-label="Pratinjau artikel"><span className="db-sec-eyebrow">PREVIEW WEBSITE</span>{previewImage&&<img src={previewImage} alt="Pratinjau sampul artikel" />}<div className="article-preview-meta">{form.category||'Kategori'} · {form.authorLabel||'Nama penulis'}</div><h3>{form.title||'Judul artikel akan tampil di sini'}</h3><p className="article-preview-excerpt">{form.excerpt||'Ringkasan artikel akan tampil di sini.'}</p><div className="article-preview-body">{form.body||'Mulai tulis isi artikel untuk melihat preview.'}</div><span className="fin-pill fin-status-draft">Draft · {form.visibility}</span><div className="article-mobile-preview-wrap"><span className="db-sec-eyebrow">Pratinjau Kartu Feed Mobile</span><div className={`article-mobile-card${previewImage?' has-img':''}`}>{previewImage&&<img src={previewImage} alt="" className="article-mobile-card-bg"/>}<div className="article-mobile-top"><span className="article-mobile-cat">{form.category||'Poster'}</span><span className="article-mobile-brand">Al Ikhlas CGV</span></div><div className="article-mobile-card-body"><strong>{form.title||'Judul Singkat Poster / Renungan'}</strong><p>{form.excerpt||'Kutipan atau ringkasan singkat 1–2 kalimat tampil di sini.'}</p></div></div></div></aside></div>
     </section>
   </div>;
 }

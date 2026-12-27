@@ -59,6 +59,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   color: var(--tpq-text-1);
 }
@@ -68,12 +70,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   background: var(--tpq-bg-card);
   padding: 6px 8px;
   border-radius: var(--tpq-r-xl);
   border: 1px solid rgba(12, 24, 16, 0.08);
   box-shadow: var(--tpq-sh-sm);
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
 .tpq-nav-bar::-webkit-scrollbar {
@@ -577,7 +581,7 @@
   background: var(--tpq-bg-card);
   border-radius: var(--tpq-r-2xl);
   padding: 24px;
-  width: 540px;
+  width: min(540px, 100%);
   max-width: 100%;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
@@ -585,7 +589,7 @@
   position: relative;
 }
 .tpq-modal-wide {
-  width: 760px;
+  width: min(760px, 100%);
 }
 .tpq-modal-title {
   font-family: 'DM Serif Display', Georgia, serif;

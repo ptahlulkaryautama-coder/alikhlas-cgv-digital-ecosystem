@@ -7,10 +7,13 @@ import usePublicArticles from '../hooks/usePublicArticles.js';
 import '../styles/home.css';
 import '../styles/news.css';
 
-const NEWS_CATEGORIES = ['Semua', 'TPQ', 'Kajian', 'Sosial', 'Kegiatan', 'Ramadhan', 'Qurban'];
+const NEWS_CATEGORIES = ['Semua', 'Poster', 'Renungan', 'Hikmah', 'Ramadhan', 'Kajian', 'TPQ', 'Sosial', 'Kegiatan', 'Qurban'];
 
 // Category colour accent map — warm, editorial, community-driven
 const CAT_COLORS = {
+  Poster:   { bg: '#FDE8EC', text: '#9F1224' },
+  Renungan: { bg: '#E6F4F2', text: '#0C5B54' },
+  Hikmah:   { bg: '#FEF6E0', text: '#8A5A00' },
   TPQ:      { bg: '#E8F5EE', text: '#1A7A50' },
   Kajian:   { bg: '#FEF3E2', text: '#8A6200' },
   Sosial:   { bg: '#FDF4E3', text: '#8A6200' },
@@ -28,7 +31,7 @@ export default function PublicNews() {
   const filteredArticles = useMemo(() => {
     if (activeCategory === 'Semua') return publicArticles;
     return publicArticles.filter((a) => a.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, publicArticles]);
 
   // Derive quick stats from all public articles (not filtered)
   const stats = useMemo(() => {

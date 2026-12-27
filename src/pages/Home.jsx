@@ -4,8 +4,8 @@ import ContactSection from '../components/website/ContactSection.jsx';
 import Footer from '../components/website/Footer.jsx';
 import Header from '../components/website/Header.jsx';
 import Hero from '../components/website/Hero.jsx';
+import HijrahFeedSection from '../components/website/HijrahFeedSection.jsx';
 import JamaahGateway from '../components/website/JamaahGateway.jsx';
-import MediaHubSection from '../components/website/MediaHubSection.jsx';
 import ProgramKegiatan from '../components/website/ProgramKegiatan.jsx';
 import TransparencyPreview from '../components/website/TransparencyPreview.jsx';
 import { getNextPrayer, getTodayPrayerTimes } from '../services/prayerTimes.js';
@@ -59,11 +59,11 @@ export default function Home() {
           prayerTimes={prayerData.times}
           currentDate={currentDate}
         />
+        <HijrahFeedSection />
         <JamaahGateway />
         {/* Render Program first, then Agenda second */}
         <ProgramKegiatan limitPrograms={3} hideAgenda={true} />
         <ProgramKegiatan limitAgenda={3} hideProgram={true} />
-        <MediaHubSection />
         <KabarMasjidPreview />
         <TransparencyPreview />
         <ContactSection isHomepage={true} />

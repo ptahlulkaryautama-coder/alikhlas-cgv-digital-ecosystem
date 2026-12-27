@@ -15,7 +15,7 @@ const PRAYER_ARABIC = {
 };
 
 function PrayerIcon({ name, isNext }) {
-  const strokeColor = isNext ? '#10b981' : 'currentColor';
+  const strokeColor = isNext ? '#e7c87e' : 'currentColor';
   if (name === 'Subuh') {
     return (
       <svg viewBox="0 0 24 24" fill="none" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -281,16 +281,15 @@ export default function Hero({
           <div className="hijrah-shortcuts-section">
             <div className="hijrah-section-title-sm">Pintasan Layanan Masjid</div>
             <div className="hijrah-shortcuts-grid">
-              <a href="#jadwal-salat-mobile" className="hijrah-shortcut-item">
+              <Link to="/quran" className="hijrah-shortcut-item">
                 <div className="hijrah-shortcut-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2L15 6H9L12 2Z" />
-                    <path d="M12 6V9" />
-                    <path d="M4 22V11C4 8.5 7.5 7 12 7C16.5 7 20 8.5 20 11V22" />
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                   </svg>
                 </div>
-                <span>Shalat</span>
-              </a>
+                <span>Al-Qur&apos;an</span>
+              </Link>
 
               <Link to="/agenda" className="hijrah-shortcut-item">
                 <div className="hijrah-shortcut-icon-box">

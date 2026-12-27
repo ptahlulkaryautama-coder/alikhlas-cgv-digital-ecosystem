@@ -105,7 +105,7 @@ export default function ReportsAdmin() {
               Arsip &amp; Laporan<br />
               <em>Transparansi Publik</em>
             </h1>
-            <p className="db-pg-desc">Dokumentasi akuntabilitas kepengurusan DKM periode Juni 2026</p>
+            <p className="db-pg-desc">Dokumentasi akuntabilitas kepengurusan DKM periode November 2026</p>
           </div>
           
           {/* Disabled Action Buttons */}
@@ -129,7 +129,7 @@ export default function ReportsAdmin() {
           <div className="db-notice-content">
             <span style={{ fontSize: '20px' }}>ℹ️</span>
             <div className="db-notice-copy">
-              Laporan keuangan Mei &amp; Juni 2026 berstatus <strong>Dalam verifikasi</strong>. Halaman transparansi publik menampilkan pemberitahuan verifikasi resmi.
+              Laporan Kas Masjid periode November 2026 (<strong>Rp 9.409.860</strong>) &amp; Dana Sosial JPU per 31 Oktober 2026 (<strong>Rp 5.050.000</strong>) telah disahkan resmi dan tayang di halaman transparansi publik.
             </div>
           </div>
           <a 

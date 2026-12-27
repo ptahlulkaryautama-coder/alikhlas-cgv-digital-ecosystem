@@ -1,11 +1,12 @@
 import React from 'react';
 
-const mockDonationsList = [
-  { id: 'DON-2026-024', tanggal: '28 Jun 2026', nama: 'Hamba Allah (Greenwich)', keterangan: 'Sedekah Subuh', kategori: 'Transfer', jumlah: 'Rp 1.500.000' },
-  { id: 'DON-2026-023', tanggal: '27 Jun 2026', nama: 'Hamba Allah (Pinnata)', keterangan: 'Infaq Jumat Barokah', kategori: 'Kotak Infaq', jumlah: 'Rp 200.000' },
-  { id: 'DON-2026-022', tanggal: '25 Jun 2026', nama: 'Hamba Allah (Canyon)', keterangan: 'Sedekah TPQ & Pendidikan', kategori: 'QRIS', jumlah: 'Rp 500.000' },
-  { id: 'DON-2026-021', tanggal: '22 Jun 2026', nama: 'Hamba Allah (Greenwich)', keterangan: 'Infaq Operasional Masjid', kategori: 'Transfer', jumlah: 'Rp 1.000.000' },
-  { id: 'DON-2026-020', tanggal: '19 Jun 2026', nama: 'Hamba Allah (Pinnata)', keterangan: 'Infaq Jumat Bulanan', kategori: 'Kotak Infaq', jumlah: 'Rp 1.388.000' }
+const verifiedInflowsNov2026 = [
+  { id: 'NOV-26-QR', tanggal: 'Periode 1–4', nama: 'Jamaah (Anonim)', keterangan: 'Infaq via QRIS (Akumulasi 4 Periode)', kategori: 'QRIS', jumlah: 'Rp 298.315' },
+  { id: 'NOV-26-J4', tanggal: '27 Nov 2026', nama: 'Jamaah Jumat', keterangan: 'Infaq Jumat Pekan 4', kategori: 'Kotak Infaq', jumlah: 'Rp 1.654.000' },
+  { id: 'NOV-26-KU', tanggal: '22 Nov 2026', nama: 'Jamaah Ummahat', keterangan: 'Infaq Kajian Ummahat Sekitaran CGV', kategori: 'Kotak Infaq', jumlah: 'Rp 350.000' },
+  { id: 'NOV-26-J3', tanggal: '20 Nov 2026', nama: 'Jamaah Jumat', keterangan: 'Infaq Jumat Pekan 3', kategori: 'Kotak Infaq', jumlah: 'Rp 1.590.000' },
+  { id: 'NOV-26-J2', tanggal: '13 Nov 2026', nama: 'Jamaah Jumat', keterangan: 'Infaq Jumat Pekan 2', kategori: 'Kotak Infaq', jumlah: 'Rp 1.511.000' },
+  { id: 'NOV-26-J1', tanggal: '06 Nov 2026', nama: 'Jamaah Jumat', keterangan: 'Infaq Jumat Pekan 1', kategori: 'Kotak Infaq', jumlah: 'Rp 1.631.000' },
 ];
 
 function getBadgeClass(kat) {
@@ -22,7 +23,7 @@ export default function DonationMonitorTable() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div className="fin-table-title">Monitoring Donasi Masuk (Read-only · Aman &amp; Anonim)</div>
-            <div style={{ fontSize: '12px', color: '#6b7f74', marginTop: '4px' }}>Daftar donasi masuk untuk periode Juni 2026. Data pribadi donatur disamarkan demi privasi.</div>
+            <div style={{ fontSize: '12px', color: '#6b7f74', marginTop: '4px' }}>Periode November 2026 (Terverifikasi Bendahara). Data pribadi donatur disamarkan demi privasi.</div>
           </div>
           <div className="fin-table-actions">
             <button className="fin-btn fin-btn-primary" disabled aria-disabled="true" title="Fungsi tulis tidak aktif">
@@ -51,7 +52,7 @@ export default function DonationMonitorTable() {
             </tr>
           </thead>
           <tbody>
-            {mockDonationsList.map((don) => (
+            {verifiedInflowsNov2026.map((don) => (
               <tr key={don.id}>
                 <td style={{ whiteSpace: 'nowrap', fontFamily: 'monospace', fontWeight: 600 }}>{don.id}</td>
                 <td style={{ whiteSpace: 'nowrap' }}>{don.tanggal}</td>
@@ -72,7 +73,7 @@ export default function DonationMonitorTable() {
       </div>
 
       <div style={{ background: '#FAFAFA', padding: '16px 24px', borderTop: '1px solid #E5E5E5', fontSize: '12px', color: '#6b7f74', textAlign: 'center', fontWeight: 500 }}>
-        Menampilkan 5 donasi terverifikasi terbaru untuk akuntabilitas publik
+        Menampilkan {verifiedInflowsNov2026.length} ringkasan penerimaan infaq November 2026 terverifikasi Bendahara
       </div>
     </div>
   );

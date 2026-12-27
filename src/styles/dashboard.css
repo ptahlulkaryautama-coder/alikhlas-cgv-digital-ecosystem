@@ -104,7 +104,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   --db-r-2xl: 28px;
 
   display: flex;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: clip;
   background: var(--db-bg);
   color: var(--db-text-1);
   font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
@@ -413,6 +416,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .db-main {
   margin-left: var(--db-sidebar-w);
   flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -511,6 +518,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── PAGE CONTENT ─────────────────────────────────────────────────────── */
 .db-page {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   padding: 28px 28px 48px;
   animation: dbFadeIn 0.22s ease;
 }
@@ -522,6 +531,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ── PAGE CONTAINER ───────────────────────────────────────────────────── */
 .db-page-container {
+  min-width: 0;
+  width: 100%;
   max-width: 1040px;
   margin: 0 auto;
   padding-bottom: 40px;
@@ -661,7 +672,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── KPI GRID ─────────────────────────────────────────────────────────── */
 .db-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 22px;
 }
@@ -762,6 +773,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ── CARDS ────────────────────────────────────────────────────────────── */
 .db-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--db-bg-card);
   border-radius: var(--db-r-xl);
   border: 1px solid rgba(12, 24, 16, 0.07);
@@ -825,14 +838,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── GRIDS ────────────────────────────────────────────────────────────── */
 .db-grid-2-1 {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
   gap: 14px;
   margin-bottom: 14px;
 }
 
 .db-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 14px;
 }
@@ -1131,7 +1144,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── Reusable Quick Links / Navigation Cards ── */
 .db-quick-link-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 12px;
   margin-bottom: 24px;
@@ -1182,7 +1195,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .db-kpi-4-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 24px;
 }
@@ -1208,14 +1221,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 /* ── RESPONSIVE ───────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
-  .db-kpi-grid { grid-template-columns: repeat(3, 1fr); }
-  .db-grid-2-1 { grid-template-columns: 1fr; }
-  .db-grid-2   { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 768px) {
   #db-hamburger {
-    display: flex !important;
+    display: inline-flex !important;
+    flex-shrink: 0;
   }
 
   .db-sidebar {
@@ -1225,14 +1233,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   .db-sidebar.is-open { transform: translateX(0); }
 
-  .db-main { margin-left: 0; }
+  .db-main { margin-left: 0; width: 100%; }
 
-  .db-topbar { padding: 0 14px; }
+  .db-tb-sep,
   .db-tb-sub { display: none; }
 
-  .db-page { padding: 16px 16px 36px; }
+  .db-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .db-grid-2-1 { grid-template-columns: minmax(0, 1fr); }
+  .db-grid-2   { grid-template-columns: minmax(0, 1fr); }
+}
 
-  .db-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 768px) {
+  .db-topbar { padding: 0 14px; }
+
+  .db-page { padding: 16px 14px 36px; }
+
+  .db-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .db-pg-header { flex-direction: column; align-items: flex-start; }
 
@@ -1241,7 +1257,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 @media (max-width: 480px) {
-  .db-kpi-grid { grid-template-columns: 1fr; }
+  .db-kpi-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── Accessibility & Reduced Motion Enhancements ── */

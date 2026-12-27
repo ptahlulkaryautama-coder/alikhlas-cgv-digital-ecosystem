@@ -39,7 +39,7 @@
     background: rgba(8, 20, 14, 0.94) !important;
     backdrop-filter: blur(20px) !important;
     -webkit-backdrop-filter: blur(20px) !important;
-    border-bottom: 1px solid rgba(45, 212, 191, 0.18) !important;
+    border-bottom: 1px solid rgba(201, 165, 90, 0.28) !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
   }
 
@@ -110,21 +110,21 @@
   }
 }
 
-/* ── 2. MOBILE APP BOTTOM NAVIGATION DOCK (HIJRAH-APP FLOATING ISLAND DOCK) ── */
+/* ── 2. MOBILE APP BOTTOM NAVIGATION DOCK (AL IKHLAS SANCTUARY DOCK) ── */
 .mobile-bottom-nav {
   position: fixed;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  left: 14px;
-  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
   max-width: 440px;
   margin: 0 auto;
   z-index: 60;
-  background: rgba(9, 23, 16, 0.94);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(45, 212, 191, 0.25);
-  border-radius: 999px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(45, 212, 191, 0.08);
+  background: rgba(252, 249, 242, 0.96);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(12, 43, 29, 0.12);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(12, 43, 29, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   padding: 6px 8px;
 }
 
@@ -137,29 +137,34 @@
 .mobile-bottom-nav-inner {
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
   gap: 4px;
 }
 
 .mobile-nav-tab {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  color: rgba(255, 255, 255, 0.65);
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  padding: 6px 4px;
+  color: #54695e;
   text-decoration: none;
-  border-radius: 999px;
+  border-radius: 14px;
   position: relative;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  min-height: 40px;
+  transition: all 0.2s ease;
+  min-height: 48px;
 }
 
 .mobile-nav-tab .mobile-nav-tab-label {
-  display: none;
-  font-size: 11px;
-  font-weight: 800;
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .mobile-nav-tab-icon {
@@ -176,33 +181,32 @@
   width: 19px;
   height: 19px;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.9;
   fill: none;
 }
 
-/* Active tab expands into a pill badge like HijrahApp */
+/* Active tab: Deep Masjid Forest with Antique Gold ink */
 .mobile-nav-tab.is-active {
-  background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%);
-  color: #03211a !important;
-  padding: 8px 16px;
-  box-shadow: 0 4px 14px rgba(45, 212, 191, 0.35);
+  background: #0c2b1d;
+  color: #f1d48f !important;
+  box-shadow: 0 4px 12px rgba(12, 43, 29, 0.22);
 }
 
 .mobile-nav-tab.is-active .mobile-nav-tab-label {
-  display: inline-block;
-  color: #03211a;
+  color: #f1d48f;
+  font-weight: 800;
 }
 
 .mobile-nav-tab.is-active .mobile-nav-tab-icon svg {
-  stroke: #03211a;
-  stroke-width: 2.2;
+  stroke: #f1d48f;
+  stroke-width: 2.1;
 }
 
-/* Special Donasi tab active */
+/* Special Donasi tab active: Warm Antique Gold */
 .mobile-nav-tab-special.is-active {
-  background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);
+  background: linear-gradient(135deg, #d7b261 0%, #b88f3d 100%);
   color: #0c2b1d !important;
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+  box-shadow: 0 4px 12px rgba(184, 143, 61, 0.35);
 }
 
 .mobile-nav-tab-special.is-active .mobile-nav-tab-label,
@@ -326,21 +330,29 @@
   }
 
   .mobile-nav-card-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.07);
-    color: #f3e3b6;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(201, 165, 90, 0.1);
+    border: 1px solid rgba(201, 165, 90, 0.22);
+    color: #e9cf8c;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
     flex-shrink: 0;
   }
 
+  .mobile-nav-card-icon svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
   .mobile-nav-card.is-active .mobile-nav-card-icon {
-    background: rgba(201, 165, 90, 0.25);
-    color: #c9a55a;
+    background: linear-gradient(135deg, rgba(201, 165, 90, 0.28), rgba(201, 165, 90, 0.12));
+    border-color: rgba(201, 165, 90, 0.65);
+    color: #f6e2a9;
+    box-shadow: 0 4px 12px rgba(201, 165, 90, 0.2);
   }
 
   .mobile-nav-card-content {
@@ -393,6 +405,10 @@
     width: 100% !important;
     margin-top: 0 !important;
     min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     font-size: 13.5px !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
@@ -549,7 +565,7 @@
   }
 
   .hijrah-location-chip svg {
-    color: #2dd4bf;
+    color: #e7c87e;
   }
 
   .hijrah-top-actions {
@@ -573,15 +589,15 @@
 
   .hijrah-icon-btn:hover,
   .hijrah-icon-btn:active {
-    background: rgba(45, 212, 191, 0.2);
-    border-color: #2dd4bf;
+    background: rgba(201, 165, 90, 0.2);
+    border-color: #c9a55a;
     color: #ffffff;
   }
 
   /* Main Frosted Glass Card */
   .hijrah-main-card {
     background: linear-gradient(145deg, rgba(16, 40, 29, 0.85) 0%, rgba(9, 23, 16, 0.95) 100%);
-    border: 1px solid rgba(45, 212, 191, 0.22);
+    border: 1px solid rgba(201, 165, 90, 0.3);
     border-radius: 20px;
     padding: 16px 14px;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -668,11 +684,11 @@
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: rgba(45, 212, 191, 0.15);
-    border: 1px solid rgba(45, 212, 191, 0.3);
+    background: rgba(201, 165, 90, 0.16);
+    border: 1px solid rgba(201, 165, 90, 0.38);
     display: grid;
     place-items: center;
-    color: #2dd4bf;
+    color: #e7c87e;
     flex-shrink: 0;
   }
 
@@ -705,7 +721,7 @@
   .hijrah-next-time {
     font-size: 18px;
     font-weight: 800;
-    color: #2dd4bf;
+    color: #e7c87e;
     line-height: 1;
   }
 
@@ -761,10 +777,10 @@
     height: 48px;
     border-radius: 14px;
     background: rgba(18, 44, 32, 0.85);
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(201, 165, 90, 0.24);
     display: grid;
     place-items: center;
-    color: #2dd4bf;
+    color: #e7c87e;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     transition: all 0.2s ease;
   }
@@ -829,9 +845,9 @@
   }
 
   .hijrah-prayer-row.is-active-prayer {
-    background: rgba(45, 212, 191, 0.1);
-    border: 1.5px solid #2dd4bf;
-    box-shadow: 0 4px 14px rgba(45, 212, 191, 0.2);
+    background: rgba(201, 165, 90, 0.14);
+    border: 1.5px solid #c9a55a;
+    box-shadow: 0 4px 14px rgba(201, 165, 90, 0.18);
   }
 
   .hijrah-prayer-left {
@@ -852,8 +868,8 @@
   }
 
   .hijrah-prayer-icon-wrap.is-active {
-    background: rgba(45, 212, 191, 0.25);
-    color: #2dd4bf;
+    background: rgba(201, 165, 90, 0.24);
+    color: #f1d48f;
   }
 
   .hijrah-prayer-icon-wrap svg {
@@ -873,7 +889,7 @@
   }
 
   .hijrah-prayer-row.is-active-prayer .hijrah-prayer-name-lat {
-    color: #5eead4;
+    color: #f3dba0;
   }
 
   .hijrah-prayer-name-ar {
@@ -897,7 +913,7 @@
   }
 
   .hijrah-prayer-row.is-active-prayer .hijrah-prayer-time-val {
-    color: #2dd4bf;
+    color: #f1d48f;
     font-size: 15px;
     font-weight: 800;
   }
@@ -907,8 +923,8 @@
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 20px;
-    background: #2dd4bf;
-    color: #042f2e;
+    background: #c9a55a;
+    color: #0c2b1d;
   }
 
   .hijrah-check-icon {

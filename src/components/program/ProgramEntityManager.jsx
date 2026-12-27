@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { programs, agendaItems, pustakaIlmuItems, mediaDakwahItems } from '../../data/siteContent.js';
+import { programs, agendaItems, mediaDakwahItems } from '../../data/siteContent.js';
 import '../../styles/dashboard.css';
 import '../../styles/newsAdmin.css';
 
-const LOCAL_STORAGE_KEY = 'alikhlas_dkm_content_vault_v1';
+const LOCAL_STORAGE_KEY = 'alikhlas_dkm_content_vault_v2';
 
 // Initial state builder
 function getInitialData() {
@@ -27,7 +27,7 @@ function getInitialData() {
       schedule: p.schedule,
       location: p.location || 'Masjid Al Ikhlas CGV',
       description: p.description,
-      image: idx % 2 === 0 ? '/src/assets/cerita-kajian-rutin.jpg' : '/src/assets/cerita-kajian-malam.jpg',
+      image: p.flyerImage || (idx % 2 === 0 ? '/src/assets/cerita-kajian-rutin.jpg' : '/src/assets/cerita-kajian-malam.jpg'),
       status: 'Siap Publik',
       badgeColor: '#1A7A50',
     }));
@@ -42,7 +42,7 @@ function getInitialData() {
       schedule: p.schedule,
       location: p.location || 'Masjid Al Ikhlas CGV',
       description: p.description,
-      image: '/src/assets/cerita-kajian-rutin.jpg',
+      image: p.flyerImage || '/src/assets/cerita-kajian-rutin.jpg',
       status: 'Aktif Berjalan',
       badgeColor: '#2B6CB0',
     }));
@@ -50,7 +50,6 @@ function getInitialData() {
   return {
     kajian: kajianList,
     kelas: kelasList,
-    pustaka: pustakaIlmuItems || [],
     media: mediaDakwahItems || [],
     arsip: agendaItems || [],
   };
@@ -58,7 +57,7 @@ function getInitialData() {
 
 export default function ProgramEntityManager() {
   const [data, setData] = useState(getInitialData);
-  const [activeTab, setActiveTab] = useState('kajian'); // 'kajian' | 'kelas' | 'pustaka' | 'media' | 'arsip'
+  const [activeTab, setActiveTab] = useState('kajian'); // 'kajian' | 'kelas' | 'media' | 'arsip'
   const [searchQuery, setSearchQuery] = useState('');
   
   // Modal states
@@ -99,11 +98,11 @@ export default function ProgramEntityManager() {
     const newItem = {
       id: `${activeTab}-${Date.now()}`,
       title: '',
-      category: activeTab === 'kajian' ? 'Kajian Kitab' : activeTab === 'kelas' ? 'Kelas Belajar' : activeTab === 'pustaka' ? 'Kitab & Modul' : activeTab === 'media' ? 'Video Dakwah' : 'Kegiatan Warga',
+      category: activeTab === 'kajian' ? 'Kajian Kitab' : activeTab === 'kelas' ? 'Kelas Belajar' : activeTab === 'media' ? 'Video Dakwah' : 'Kegiatan Warga',
       speaker: '',
       penulis: '',
       schedule: '',
-      date: 'September 2026',
+      date: 'Desember 2026',
       location: 'Masjid Al Ikhlas CGV',
       description: '',
       image: '/src/assets/cerita-kajian-rutin.jpg',
@@ -223,7 +222,7 @@ export default function ProgramEntityManager() {
               Manajemen Konten Lengkap
             </h2>
             <p style={{ fontSize: '12.5px', color: 'var(--db-text-3)', margin: 0 }}>
-              Kelola kajian, kelas belajar, arsip kegiatan warga, pustaka ilmu, serta media dakwah. Edit foto, ubah teks, atau tambahkan item baru.
+              Kelola kajian, kelas belajar, arsip kegiatan warga, serta media dakwah. Edit foto, ubah teks, atau tambahkan item baru.
             </p>
           </div>
 
@@ -243,7 +242,7 @@ export default function ProgramEntityManager() {
               className="fin-btn fin-btn-primary"
               style={{ fontSize: '12px', padding: '7px 16px', fontWeight: 700 }}
             >
-              + Tambah {activeTab === 'kajian' ? 'Kajian' : activeTab === 'kelas' ? 'Kelas' : activeTab === 'pustaka' ? 'Pustaka' : activeTab === 'media' ? 'Media' : 'Arsip'} Baru
+              + Tambah {activeTab === 'kajian' ? 'Kajian' : activeTab === 'kelas' ? 'Kelas' : activeTab === 'media' ? 'Media' : 'Arsip'} Baru
             </button>
           </div>
         </div>
@@ -253,7 +252,6 @@ export default function ProgramEntityManager() {
           {[
             { id: 'kajian', label: '📖 Kajian Rutin & Tematik', count: data.kajian?.length || 0 },
             { id: 'kelas', label: '🎓 Kelas Belajar & TPQ', count: data.kelas?.length || 0 },
-            { id: 'pustaka', label: '📚 Pustaka Ilmu (Kitab/PDF)', count: data.pustaka?.length || 0 },
             { id: 'media', label: '🎥 Media Dakwah & Video', count: data.media?.length || 0 },
             { id: 'arsip', label: '🏛️ Arsip Kegiatan Warga', count: data.arsip?.length || 0 },
           ].map((tab) => (

@@ -9,6 +9,9 @@ import '../styles/news.css';
 
 // Category colour accent map — restrained, editorial
 const CAT_COLORS = {
+  Poster:   { bg: '#FDE8EC', text: '#9F1224' },
+  Renungan: { bg: '#E6F4F2', text: '#0C5B54' },
+  Hikmah:   { bg: '#FEF6E0', text: '#8A5A00' },
   TPQ:      { bg: '#E8F5EE', text: '#1A7A50' },
   Kajian:   { bg: '#FEF3E2', text: '#8A6200' },
   Sosial:   { bg: '#FDF4E3', text: '#8A6200' },
@@ -212,6 +215,14 @@ export default function PublicNewsDetail() {
         href: article.ctaHref || '/donasi',
         waHref: `https://wa.me/62811170014?text=${encodeURIComponent("Assalamu'alaikum Pak Bambang S., saya ingin konfirmasi infaq/donasi Program Ramadhan 1448 H Masjid Al Ikhlas CGV.")}`,
         waLabel: 'Konfirmasi WA · Bambang S.',
+      };
+    }
+    if (['Poster', 'Renungan', 'Hikmah'].includes(article.category)) {
+      return {
+        title: "Lanjutkan Tilawah & Bacaan Harian",
+        description: "Baca Al-Qur'an lengkap dengan terjemah Bahasa Indonesia atau jelajahi artikel singkat dan poster dakwah lainnya.",
+        label: article.ctaLabel || "Buka Al-Qur'an & Terjemah",
+        href: article.ctaHref || '/quran',
       };
     }
     if (article.category === 'Sosial' || article.category === 'Donasi') {

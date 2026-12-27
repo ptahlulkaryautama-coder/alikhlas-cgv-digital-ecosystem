@@ -1,27 +1,17 @@
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx';
 import DonationKpi from '../components/donation/DonationKpi.jsx';
+import { donationInfo, donationPrograms, ramadhan1448hCampaign } from '../data/siteContent.js';
 import qrisUrl from '../assets/qris-alikhlas.png';
 import '../styles/dashboard.css';
 import '../styles/financeAdmin.css';
 
-const ACTIVE_CAMPAIGNS = [
-  { id: 1, title: 'Operasional & Utilitas Bulanan', target: 20000000, raised: 18000000, status: 'Aktif', desc: 'Pembiayaan tagihan listrik, air, kebersihan, dan operasional masjid harian.' },
-  { id: 2, title: 'Beasiswa & Pendidikan Santri TPQ', target: 10000000, raised: 7500000, status: 'Aktif', desc: 'Bantuan biaya SPP, buku Iqra, sarana mengajar, dan insentif pengajar TPQ.' },
-  { id: 3, title: 'Sedekah Jumat Berkah Al Ikhlas', target: 5000000, raised: 4200000, status: 'Aktif', desc: 'Penyediaan ratusan paket nasi kotak siap saji pasca shalat Jumat.' },
-  { id: 4, title: 'Pemeliharaan AC & Sarpras Masjid', target: 15000000, raised: 12850000, status: 'Aktif', desc: 'Servis rutin berkala AC masjid, sound system, pengecatan dan taman.' }
-];
-
 export default function DonationAdmin() {
-  const formatRupiah = (num) => {
-    return 'Rp ' + num.toLocaleString('id-ID');
-  };
-
   return (
     <DashboardLayout
-      title="Donasi &amp; Infaq"
+      title="Donasi & Infaq"
       subtitle="Monitoring Saluran Donasi"
       activeId="donasi"
-      period="Juni 2026"
+      period="Desember 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}
@@ -152,56 +142,80 @@ export default function DonationAdmin() {
           </div>
         </div>
 
-        {/* ── Active Campaign Cards ───────────────────────────────────── */}
-        <div className="db-sec-eyebrow" style={{ marginTop: '24px' }}>Program Penggalangan Infaq Aktif</div>
+        {/* ── Featured Campaign: Semarak Ramadhan 1448 H ────────────────── */}
+        <div className="db-sec-eyebrow" style={{ marginTop: '24px' }}>Kampanye Utama Aktif</div>
+        <div
+          className="db-card"
+          style={{
+            marginTop: '12px',
+            marginBottom: '24px',
+            padding: '20px',
+            background: 'linear-gradient(155deg, #0b2d1d 0%, #14432d 100%)',
+            color: '#f8f5ec',
+            border: '1px solid rgba(201, 165, 90, 0.35)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'center' }}>
+            <img
+              src={ramadhan1448hCampaign.bannerImage}
+              alt="Banner Semarak Ramadhan 1448 H"
+              style={{
+                width: '260px',
+                maxWidth: '100%',
+                borderRadius: '12px',
+                border: '1px solid rgba(255,255,255,0.16)',
+                objectFit: 'cover',
+              }}
+            />
+            <div style={{ flex: 1, minWidth: '240px' }}>
+              <span className="db-chip o" style={{ fontSize: '10px', marginBottom: '8px', display: 'inline-block' }}>
+                Aktif · Ramadhan 1448 H
+              </span>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '18px', color: '#ffffff' }}>
+                {ramadhan1448hCampaign.title}
+              </h3>
+              <p style={{ margin: '0 0 12px 0', fontSize: '12.5px', color: 'rgba(248,245,236,0.85)', lineHeight: 1.55 }}>
+                “{ramadhan1448hCampaign.tagline}” · Target: <strong>{ramadhan1448hCampaign.targetFormatted}</strong> ({ramadhan1448hCampaign.pillars.length} program · {ramadhan1448hCampaign.rabItems.length} pos RAB).
+                Konfirmasi WA: <strong>{donationInfo.confirmationPhone} ({donationInfo.confirmationName})</strong>.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <a
+                  href="/donasi#ramadhan-1448h"
+                  className="db-chip g"
+                  style={{ textDecoration: 'none', padding: '6px 14px', fontSize: '11.5px', fontWeight: 700 }}
+                >
+                  Lihat di Halaman Donasi →
+                </a>
+                <a
+                  href={`/kabar/${ramadhan1448hCampaign.articleSlug}`}
+                  className="db-chip"
+                  style={{ textDecoration: 'none', padding: '6px 14px', fontSize: '11.5px', fontWeight: 700, background: 'rgba(255,255,255,0.12)', color: '#f8f5ec' }}
+                >
+                  Buka Artikel Ajakan →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Live Allocation Pillars (Synced with siteContent.donationPrograms) ── */}
+        <div className="db-sec-eyebrow" style={{ marginTop: '24px' }}>Pos Penyaluran Infaq Resmi</div>
         <div className="db-grid-2" style={{ marginTop: '12px', marginBottom: '28px' }}>
-          {ACTIVE_CAMPAIGNS.map((camp) => {
-            const pct = Math.round((camp.raised / camp.target) * 100);
-            return (
-              <div className="db-card" key={camp.id} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div className="db-card-head" style={{ marginBottom: '10px' }}>
-                    <div className="db-card-title" style={{ fontSize: '14.5px', fontWeight: 700 }}>{camp.title}</div>
-                    <span className="db-chip g" style={{ fontSize: '10px', padding: '2px 8px' }}>
-                      {camp.status}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '12px', color: 'var(--db-text-3)', lineHeight: 1.6, marginBottom: '16px' }}>
-                    {camp.desc}
-                  </div>
+          {donationPrograms.map((item) => (
+            <div className="db-card" key={item.title} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '18px 20px' }}>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                  <div className="db-card-title" style={{ fontSize: '14.5px', fontWeight: 700 }}>{item.title}</div>
+                  <span className="db-chip g" style={{ fontSize: '10px', padding: '2px 8px' }}>
+                    Aktif
+                  </span>
                 </div>
-
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: 600, color: 'var(--db-text-2)', marginBottom: '6px' }}>
-                    <span>Progress Penggalangan</span>
-                    <span>{formatRupiah(camp.raised)} / {formatRupiah(camp.target)} ({pct}%)</span>
-                  </div>
-                  <div style={{ height: '8px', background: '#ede9df', borderRadius: '4px', overflow: 'hidden', marginBottom: '16px' }}>
-                    <div style={{ height: '100%', width: `${pct}%`, background: 'var(--color-gold)', borderRadius: 'inherit' }} />
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button 
-                      className="fin-btn" 
-                      disabled 
-                      aria-disabled="true" 
-                      style={{ flex: 1, fontSize: '11px', padding: '6px 10px', height: 'auto', opacity: 0.6, cursor: 'not-allowed' }}
-                    >
-                      ✏️ Edit (belum aktif)
-                    </button>
-                    <button 
-                      className="fin-btn" 
-                      disabled 
-                      aria-disabled="true" 
-                      style={{ flex: 1, fontSize: '11px', padding: '6px 10px', height: 'auto', opacity: 0.6, cursor: 'not-allowed' }}
-                    >
-                      🔒 Privat
-                    </button>
-                  </div>
+                <div style={{ fontSize: '12.5px', color: 'var(--db-text-3)', lineHeight: 1.6 }}>
+                  {item.description}
                 </div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
         {/* ── Context links / Quick Navigation ─────────────────────────── */}

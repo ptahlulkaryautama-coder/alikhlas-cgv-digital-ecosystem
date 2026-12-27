@@ -138,7 +138,7 @@ export default function InventoryAdmin() {
       title="Inventaris"
       subtitle="Manajemen Aset &amp; Peralatan Masjid"
       activeId="inventaris"
-      period="Juli 2026"
+      period="Desember 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}

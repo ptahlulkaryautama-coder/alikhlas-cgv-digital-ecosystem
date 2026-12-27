@@ -19,7 +19,7 @@ function BarChart({ labels, masuk, keluar }) {
     <div
       className="db-bar-chart"
       role="img"
-      aria-label="Grafik kas bulanan Jan–Jun 2026"
+      aria-label="Grafik kas bulanan Jan–Nov 2026"
       style={{
         display: 'flex',
         alignItems: 'flex-end',
@@ -99,7 +99,7 @@ export default function FinanceOverview() {
             <div className="db-card-head">
               <div>
                 <div className="db-card-title">Tren Kas Masuk vs Keluar</div>
-                <div className="db-card-sub">Januari – September 2026 · dalam juta rupiah</div>
+                <div className="db-card-sub">Januari – November 2026 · dalam juta rupiah</div>
               </div>
               <div style={{ display: 'flex', gap: '5px' }}>
                 <span className="db-chip g">↑ Masuk</span>
@@ -120,7 +120,7 @@ export default function FinanceOverview() {
             <div className="db-card-head">
               <div>
                 <div className="db-card-title">Sumber Kas Masuk</div>
-                <div className="db-card-sub">Distribusi September 2026</div>
+                <div className="db-card-sub">Distribusi November 2026</div>
               </div>
             </div>
 
@@ -173,7 +173,7 @@ export default function FinanceOverview() {
             <div className="db-card-title">Distribusi Pengeluaran</div>
             <div className="db-card-sub">Persentase menunjukkan porsi pengeluaran per kategori dari total pengeluaran kas bulan ini (bukan pencapaian target anggaran).</div>
           </div>
-          <span className="db-chip o">Juni 2026</span>
+          <span className="db-chip o">November 2026</span>
         </div>
 
         <div className="db-anggaran-list">

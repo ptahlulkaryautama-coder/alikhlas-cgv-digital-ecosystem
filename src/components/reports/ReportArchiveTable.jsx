@@ -1,6 +1,8 @@
 import React from 'react';
 
 const mockReportsList = [
+  { id: 'DKM-2026-009', periode: 'November 2026', tanggal: '30 Nov 2026', nama: 'Laporan Keuangan Kas Masjid (1–30 Nov 2026)', kategori: 'Keuangan', status: 'Siap publik', akses: 'Publik' },
+  { id: 'DKM-2026-008', periode: 'Oktober 2026', tanggal: '31 Okt 2026', nama: 'Laporan Keuangan Kas Masjid & JPU (1–31 Okt 2026)', kategori: 'Keuangan', status: 'Siap publik', akses: 'Publik' },
   { id: 'DKM-2026-007', periode: 'September 2026', tanggal: '30 Sep 2026', nama: 'Laporan Keuangan Kas Masjid & JPU (1–30 Sep 2026)', kategori: 'Keuangan', status: 'Siap publik', akses: 'Publik' },
   { id: 'DKM-2026-006', periode: 'Agustus 2026', tanggal: '31 Ags 2026', nama: 'Laporan Keuangan Kas Masjid & JPU (1–31 Ags 2026)', kategori: 'Keuangan', status: 'Siap publik', akses: 'Publik' },
   { id: 'DKM-2026-005', periode: 'Mei 2026', tanggal: '25 Mei 2026', nama: 'Laporan Keuangan Bulanan Mei 2026', kategori: 'Keuangan', status: 'Arsip internal', akses: 'Pengurus' },
@@ -95,7 +97,7 @@ export default function ReportArchiveTable() {
       </div>
 
       <div style={{ background: '#FAFAFA', padding: '16px 24px', borderTop: '1px solid #E5E5E5', fontSize: '12px', color: '#6b7f74', textAlign: 'center', fontWeight: 500 }}>
-        Menampilkan 5 dokumen resmi terbaru dari arsip DKM · Read-only
+        Menampilkan {mockReportsList.length} dokumen resmi dari arsip DKM · Read-only
       </div>
     </div>
   );

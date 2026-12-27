@@ -35,10 +35,10 @@ export default function KpiCards({
     {
       variant: 'v-featured',
       watermark: '✦',
-      tag: 'Saldo Kas',
-      prefix: '',
-      value: 'Belum diverifikasi',
-      hint: 'Menunggu laporan Bendahara',
+      tag: 'Saldo Kas Masjid',
+      prefix: 'Rp ',
+      value: finance.saldoAkhir.value,
+      hint: `Kas Masjid Nov · + JPU Rp ${mockKpi.saldoJpu.value}`,
       isFinance: true,
     },
     {
@@ -66,8 +66,8 @@ export default function KpiCards({
       watermark: '📰',
       tag: 'Kabar Publik',
       suffix: 'artikel',
-      value: kabarCount !== null ? String(kabarCount) : '6',
-      hint: 'Warta warta jamaah',
+      value: kabarCount !== null ? String(kabarCount) : '7',
+      hint: 'Warta & kabar resmi DKM',
     },
   ];
 

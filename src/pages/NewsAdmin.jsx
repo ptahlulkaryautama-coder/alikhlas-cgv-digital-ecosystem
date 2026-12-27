@@ -28,6 +28,7 @@ import '../styles/newsAdmin.css';
 export default function NewsAdmin() {
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [editorArticle, setEditorArticle] = useState(undefined);
+  const [editorInitialCategory, setEditorInitialCategory] = useState('Kegiatan');
   const { articles: newsArticles, source, error: sourceError, retry } = useArticlesAdmin();
   const sourceStatus = { label: source === 'supabase' ? 'Supabase terhubung' : 'Repository lokal' };
 
@@ -44,7 +45,7 @@ export default function NewsAdmin() {
       title="Kabar Masjid"
       subtitle="Pengelolaan Warta &amp; Publikasi Kegiatan"
       activeId="kabar"
-      period="Juli 2026"
+      period="Desember 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}
@@ -139,9 +140,44 @@ export default function NewsAdmin() {
 
         {/* ── Read-Only Notice ─────────────────────────────────────────── */}
 
-        {/* ── Disabled Action Buttons ──────────────────────────────────── */}
+        {/* ── Quick-Launch Mobile Feed Trial Card ──────────────────────── */}
+        <div className="db-card db-cp news-mobile-trial-card">
+          <div>
+            <div className="db-sec-eyebrow">FEED MOBILE · AL IKHLAS SANCTUARY</div>
+            <div className="db-card-title" style={{ marginBottom: '4px' }}>
+              Siap Uji Coba Feed Mobile (Poster &amp; Renungan)
+            </div>
+            <p className="news-mobile-trial-desc">
+              Alur cepat: <strong>1.</strong> Tulis draft → <strong>2.</strong> Publikasikan → <strong>3.</strong> Otomatis tampil di Feed Mobile Beranda &amp; <code>/kabar</code>.
+            </p>
+          </div>
+          <div className="news-mobile-trial-actions">
+            <button
+              type="button"
+              className="fin-btn fin-btn-primary"
+              onClick={() => {
+                setEditorInitialCategory('Poster');
+                setEditorArticle(null);
+              }}
+            >
+              + Tulis Poster Dakwah
+            </button>
+            <button
+              type="button"
+              className="fin-btn"
+              onClick={() => {
+                setEditorInitialCategory('Renungan');
+                setEditorArticle(null);
+              }}
+            >
+              + Tulis Renungan Singkat
+            </button>
+          </div>
+        </div>
+
+        {/* ── Action Buttons ───────────────────────────────────────────── */}
         <div className="db-sec-eyebrow">Aksi Penerbitan</div>
-        <NewsActionButtons onCreate={() => setEditorArticle(null)} />
+        <NewsActionButtons onCreate={() => { setEditorInitialCategory('Kegiatan'); setEditorArticle(null); }} />
         {sourceError && <p className="fin-import-message" role="status">{sourceError}</p>}
 
         {/* ── Articles Table with Filters ──────────────────────────────── */}
@@ -187,7 +223,14 @@ export default function NewsAdmin() {
       </div>
 
       {/* ── Read-Only Article Preview Panel Modal ────────────────────── */}
-      {editorArticle !== undefined && <ArticleEditor article={editorArticle} onClose={() => setEditorArticle(undefined)} onSaved={retry} />}
+      {editorArticle !== undefined && (
+        <ArticleEditor
+          article={editorArticle}
+          initialCategory={editorInitialCategory}
+          onClose={() => setEditorArticle(undefined)}
+          onSaved={retry}
+        />
+      )}
       {selectedArticle && (
         <div
           onClick={() => setSelectedArticle(null)}

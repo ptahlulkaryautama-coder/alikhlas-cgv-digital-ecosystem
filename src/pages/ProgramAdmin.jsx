@@ -34,14 +34,14 @@ export default function ProgramAdmin() {
       title="Program & Kegiatan"
       subtitle="Manajemen Kajian · Sheet 01_Program_Kajian"
       activeId="program"
-      period="Mei 2026"
+      period="Desember 2026"
     >
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}
         <div className="db-top-banner">
           <div className="db-banner-icon">📋</div>
           <div className="db-banner-content">
-            <div className="db-banner-title">Pusat Manajemen Program, Kelas, Pustaka &amp; Media Dakwah</div>
+            <div className="db-banner-title">Pusat Manajemen Program, Kajian &amp; Media Dakwah</div>
             <div className="db-banner-sub">Masjid Al Ikhlas Cipta Greenville · DKM Al Ikhlas CGV</div>
           </div>
         </div>
@@ -54,7 +54,7 @@ export default function ProgramAdmin() {
             Program, Kajian &amp; <em>Media Dakwah</em>
           </h1>
           <p className="db-pg-desc">
-            Kelola data kajian rutin, kelas belajar, pustaka materi, arsip kegiatan, dan video rekaman dakwah.
+            Kelola data kajian rutin, kelas belajar, arsip kegiatan, dan media dakwah.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function ProgramAdmin() {
             <rect x="1" y="1" width="9" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
             <path d="M3.5 4h4M3.5 6h2.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
           </svg>
-          01_Program_Kajian &amp; Pustaka
+          01_Program_Kajian
         </div>
       </div>
 

@@ -1,0 +1,485 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   hijrahFeed.css — Al Ikhlas Sanctuary Editorial Feed
+   Original Masjid Al Ikhlas CGV design language:
+   Warm Ivory Parchment (#F5F1E8) · Deep Masjid Forest (#0C2B1D) · Antique Gold (#C9A55A)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.hijrah-feed-section {
+  background: linear-gradient(180deg, #f5f1e8 0%, #efe9dc 100%);
+  padding-block: clamp(2rem, 4.5vw, 3.5rem);
+  color: #10251b;
+  border-top: 1px solid rgba(201, 165, 90, 0.28);
+  border-bottom: 1px solid rgba(12, 43, 29, 0.08);
+}
+
+.hijrah-feed-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hijrah-feed-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8f6b1f;
+  margin-bottom: 6px;
+}
+
+.hijrah-feed-title {
+  margin: 0;
+  font-family: var(--font-serif, 'DM Serif Display', Georgia, serif);
+  font-size: clamp(1.45rem, 3.2vw, 2.1rem);
+  font-weight: 400;
+  color: #0c2b1d;
+  line-height: 1.2;
+}
+
+.hijrah-feed-head-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hijrah-feed-head-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0c2b1d;
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fffefa;
+  border: 1px solid rgba(12, 43, 29, 0.16);
+  box-shadow: 0 2px 8px rgba(12, 43, 29, 0.05);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.hijrah-feed-head-link:hover {
+  background: #0c2b1d;
+  color: #f3dba0;
+  border-color: #0c2b1d;
+  transform: translateY(-1px);
+}
+
+/* ── Horizontal Category Filter Strip (Forest & Ivory) ── */
+.hijrah-pill-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.hijrah-pill-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.hijrah-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(12, 43, 29, 0.14);
+  background: #fffefa;
+  color: #284235;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(12, 43, 29, 0.04);
+}
+
+.hijrah-pill:hover {
+  border-color: #c9a55a;
+  color: #0c2b1d;
+}
+
+.hijrah-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #8f6b1f;
+}
+
+.hijrah-pill-count {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(12, 43, 29, 0.08);
+  color: #0c2b1d;
+}
+
+.hijrah-pill.is-active {
+  background: #0c2b1d;
+  border-color: #0c2b1d;
+  color: #f3dba0;
+  box-shadow: 0 6px 16px rgba(12, 43, 29, 0.2);
+}
+
+.hijrah-pill.is-active .hijrah-pill-icon {
+  color: #f3dba0;
+}
+
+.hijrah-pill.is-active .hijrah-pill-count {
+  background: rgba(201, 165, 90, 0.24);
+  color: #f3dba0;
+}
+
+/* ── Feed Grid (1-col vertical on mobile, 2–3 col on desktop) ── */
+.hijrah-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1024px) {
+  .hijrah-feed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .hijrah-feed-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+/* ── Editorial Sanctuary Card Shell ── */
+.hijrah-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 350px;
+  box-shadow: 0 10px 28px rgba(12, 43, 29, 0.09);
+  border: 1px solid rgba(12, 43, 29, 0.1);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.hijrah-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgba(12, 43, 29, 0.15);
+  border-color: rgba(201, 165, 90, 0.55);
+}
+
+/* Inner hairline frame on typographic poster cards (Mushaf / Mihrab feel) */
+.hijrah-card--sand::before,
+.hijrah-card--emerald::before,
+.hijrah-card--warm::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(201, 165, 90, 0.34);
+  border-radius: 13px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Clean Top Card Header (Category + Date — replaces hanging center badge) */
+.hijrah-card-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 20px 0;
+}
+
+.hijrah-card-brand-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: rgba(12, 43, 29, 0.07);
+  color: #0c2b1d;
+}
+
+.hijrah-card-brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #c9a55a;
+}
+
+.hijrah-card-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5b6f64;
+  white-space: nowrap;
+}
+
+.hijrah-card--emerald .hijrah-card-brand-chip,
+.hijrah-card--image .hijrah-card-brand-chip {
+  background: rgba(201, 165, 90, 0.2);
+  border: 1px solid rgba(201, 165, 90, 0.42);
+  color: #f3dba0;
+}
+
+.hijrah-card--emerald .hijrah-card-date,
+.hijrah-card--image .hijrah-card-date {
+  color: rgba(248, 245, 236, 0.78);
+}
+
+/* ── 3 Authentic Al Ikhlas Sanctuary Poster Themes ── */
+.hijrah-card--sand {
+  background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.8) 0%, transparent 50%),
+              linear-gradient(155deg, #fbf7ee 0%, #f0e5cf 100%);
+  color: #102a1d;
+}
+
+.hijrah-card--emerald {
+  background: radial-gradient(circle at 85% 12%, rgba(201, 165, 90, 0.16) 0%, transparent 45%),
+              linear-gradient(160deg, #0c2b1d 0%, #14402c 100%);
+  color: #faf5e8;
+}
+
+.hijrah-card--warm {
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
+              linear-gradient(155deg, #f3f6f1 0%, #e5ede4 100%);
+  color: #102a1d;
+}
+
+.hijrah-card-poster-body {
+  position: relative;
+  z-index: 2;
+  padding: 20px 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 13px;
+}
+
+.hijrah-card-poster-title {
+  margin: 0;
+  font-family: var(--font-serif, 'DM Serif Display', Georgia, serif);
+  font-size: clamp(1.32rem, 2.5vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.hijrah-card--emerald .hijrah-card-poster-title {
+  color: #fbf5e6;
+}
+
+.hijrah-card-poster-quote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  max-width: 34ch;
+  color: #3d5448;
+  font-weight: 500;
+}
+
+.hijrah-card--emerald .hijrah-card-poster-quote {
+  color: rgba(250, 245, 232, 0.86);
+}
+
+.hijrah-card-citation {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(201, 165, 90, 0.18);
+  border: 1px solid rgba(201, 165, 90, 0.55);
+  color: #6b4e10;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.hijrah-card--emerald .hijrah-card-citation {
+  background: rgba(201, 165, 90, 0.22);
+  color: #f3dba0;
+}
+
+/* ── Image Card Mode (when article has coverImage) ── */
+.hijrah-card--image {
+  background: #0c2b1d;
+  color: #ffffff;
+}
+
+.hijrah-card-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.hijrah-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 28, 19, 0.55) 0%,
+    rgba(8, 28, 19, 0.18) 38%,
+    rgba(8, 28, 19, 0.88) 78%,
+    rgba(8, 28, 19, 0.96) 100%
+  );
+  z-index: 1;
+}
+
+.hijrah-card-img-body {
+  position: relative;
+  z-index: 2;
+  padding: 20px 20px 12px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hijrah-card-img-title {
+  margin: 0;
+  font-family: var(--font-serif, 'DM Serif Display', Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.hijrah-card-img-excerpt {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(248, 245, 236, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Card Footer Actions ── */
+.hijrah-card-footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(12, 43, 29, 0.08);
+  background: rgba(255, 254, 250, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.hijrah-card--emerald .hijrah-card-footer,
+.hijrah-card--image .hijrah-card-footer {
+  border-top-color: rgba(201, 165, 90, 0.2);
+  background: rgba(6, 22, 15, 0.65);
+}
+
+.hijrah-card-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4f665a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hijrah-card--emerald .hijrah-card-meta,
+.hijrah-card--image .hijrah-card-meta {
+  color: rgba(248, 245, 236, 0.78);
+}
+
+.hijrah-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.hijrah-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(12, 43, 29, 0.18);
+  color: #0c2b1d;
+  background: transparent;
+  transition: all 0.18s ease;
+}
+
+.hijrah-card-btn:hover {
+  background: rgba(12, 43, 29, 0.08);
+}
+
+.hijrah-card-btn--primary {
+  background: #0c2b1d;
+  color: #f3dba0;
+  border-color: #0c2b1d;
+}
+
+.hijrah-card-btn--primary:hover {
+  background: #15402c;
+}
+
+.hijrah-card--emerald .hijrah-card-btn,
+.hijrah-card--image .hijrah-card-btn {
+  border-color: rgba(248, 245, 236, 0.25);
+  color: #f8f5ec;
+}
+
+.hijrah-card--emerald .hijrah-card-btn--primary,
+.hijrah-card--image .hijrah-card-btn--primary {
+  background: #c9a55a;
+  color: #0c2b1d;
+  border-color: #c9a55a;
+}
+
+.hijrah-card--emerald .hijrah-card-btn--primary:hover,
+.hijrah-card--image .hijrah-card-btn--primary:hover {
+  background: #dec078;
+}
+
+.hijrah-feed-bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.hijrah-feed-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 20px;
+  border-radius: 18px;
+  background: #fffefa;
+  border: 1px dashed rgba(12, 43, 29, 0.22);
+  color: #4f665a;
+  font-size: 13.5px;
+}
