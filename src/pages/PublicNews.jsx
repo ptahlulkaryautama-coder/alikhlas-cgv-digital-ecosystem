@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Footer from '../components/website/Footer.jsx';
 import Header from '../components/website/Header.jsx';
 import Container from '../components/common/Container.jsx';
+import PosterCoverBanner from '../components/news/PosterCoverBanner.jsx';
 import usePublicArticles from '../hooks/usePublicArticles.js';
 import '../styles/home.css';
 import '../styles/news.css';
@@ -131,10 +132,11 @@ export default function PublicNews() {
               <>
                 {/* Featured article — visually dominant editorial card */}
                 {featuredArticle && (() => {
-                  const hasImage = Boolean(featuredArticle.coverImage || featuredArticle.image);
+                  const featuredImg = featuredArticle.coverImage || featuredArticle.image;
+                  const hasVisual = Boolean(featuredImg || featuredArticle.posterCard);
                   return (
                     <article
-                      className={`featured-article-card animate-fade-in ${hasImage ? 'has-image' : 'text-only'}`}
+                      className={`featured-article-card animate-fade-in ${hasVisual ? 'has-image' : 'text-only'}`}
                       onClick={() => navigate(`/kabar/${featuredArticle.slug}`)}
                       role="button"
                       tabIndex={0}
@@ -146,14 +148,20 @@ export default function PublicNews() {
                       }}
                       aria-label={`Baca artikel utama: ${featuredArticle.title}`}
                     >
-                      {hasImage && (
+                      {hasVisual && (
                         <div className="featured-img-wrapper">
-                          <img
-                            src={featuredArticle.coverImage || featuredArticle.image}
-                            alt={featuredArticle.title}
-                            loading="eager"
-                          />
-                          <div className="featured-img-overlay" aria-hidden="true" />
+                          {featuredImg ? (
+                            <>
+                              <img
+                                src={featuredImg}
+                                alt={featuredArticle.title}
+                                loading="eager"
+                              />
+                              <div className="featured-img-overlay" aria-hidden="true" />
+                            </>
+                          ) : (
+                            <PosterCoverBanner artikel={featuredArticle} variant="featured" />
+                          )}
                           <span
                             className="featured-cat-badge"
                             style={{
@@ -167,7 +175,7 @@ export default function PublicNews() {
                       )}
                       <div className="featured-content">
                         <div className="featured-meta">
-                          {!hasImage && (
+                          {!hasVisual && (
                             <span
                               className="featured-cat-pill"
                               style={{
@@ -213,14 +221,16 @@ export default function PublicNews() {
                           }}
                           aria-label={`Baca artikel: ${artikel.title}`}
                         >
-                          {(artikel.image || artikel.coverImage) && (
+                          {(artikel.image || artikel.coverImage) ? (
                             <img
                               src={artikel.image || artikel.coverImage}
                               alt={artikel.title}
                               className="kabar-card-image"
                               loading="lazy"
                             />
-                          )}
+                          ) : artikel.posterCard ? (
+                            <PosterCoverBanner artikel={artikel} variant="card" />
+                          ) : null}
                           <div className="kabar-card-body">
                             <div className="kabar-card-meta">
                               <span

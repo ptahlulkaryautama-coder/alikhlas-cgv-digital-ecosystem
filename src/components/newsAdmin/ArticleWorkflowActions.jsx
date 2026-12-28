@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react';
 import { formatSupabaseError, getSupabaseBrowserClient } from '../../services/supabaseClient.js';
 
-export default function ArticleWorkflowActions({ article, onEdit, onChanged }) {
+export default function ArticleWorkflowActions({ article, onEdit, onCloneToDraft, onChanged }) {
   const [capability,setCapability] = useState({ writes_enabled:false,test_mode_enabled:false,can_write:false,can_approve:false });
   const [message,setMessage] = useState('');
   const [busy,setBusy] = useState(false);
   useEffect(()=>{ getSupabaseBrowserClient().rpc('content_article_capabilities').then(({data})=>data&&setCapability(data)); },[]);
-  if (article.source !== 'supabase') return <p className="article-workflow-note">Artikel repository hanya dapat dipreview. Migrasikan atau buat draft Supabase untuk mengelolanya.</p>;
+  if (article.source !== 'supabase') {
+    const canClone = capability.writes_enabled && capability.test_mode_enabled && capability.can_write;
+    return <div className="article-workflow-actions">
+      <p className="article-workflow-note">Artikel ini bersumber dari repository Portal Live. Salin ke draft Supabase untuk uji edit, ubah teks, atau unggah foto sampul.</p>
+      {onCloneToDraft && (
+        <button
+          type="button"
+          className="fin-btn fin-btn-primary"
+          disabled={!canClone}
+          onClick={() => onCloneToDraft(article)}
+        >
+          Salin ke Draft Supabase &amp; Edit
+        </button>
+      )}
+      {(!capability.writes_enabled||!capability.test_mode_enabled)&&<p className="article-workflow-note">Mode aman aktif: salin draft terbuka setelah kill switch artikel uji diaktifkan.</p>}
+    </div>;
+  }
   async function act(action) {
     if (!capability.writes_enabled || !capability.test_mode_enabled || busy) return;
     setBusy(true); setMessage('Memproses...');

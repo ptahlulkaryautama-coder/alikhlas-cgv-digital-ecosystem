@@ -4466,3 +4466,162 @@
 
 
 
+
+/* ── Editorial Typographic Dakwah Poster Banner ─────────────────────────── */
+.poster-cover-banner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+}
+
+.poster-cover-banner.is-sand {
+  background: linear-gradient(145deg, #fbf6ea 0%, #efe2c1 100%);
+  color: #0c2b1d;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+}
+
+.poster-cover-banner.is-emerald {
+  background: linear-gradient(145deg, #0b291b 0%, #164832 100%);
+  color: #faf6ee;
+  border: 1px solid rgba(231, 200, 126, 0.35);
+}
+
+.poster-cover-banner.is-warm {
+  background: linear-gradient(145deg, #fcf4e5 0%, #f1dcb3 100%);
+  color: #123927;
+  border: 1px solid rgba(184, 134, 43, 0.38);
+}
+
+.poster-cover-banner.is-featured {
+  min-height: 230px;
+  height: 100%;
+  padding: 24px;
+}
+
+.featured-img-wrapper .poster-cover-banner.is-featured {
+  margin-bottom: 0;
+  border-radius: 0;
+  border: none;
+  min-height: 280px;
+}
+
+.poster-cover-banner.is-card {
+  min-height: 175px;
+  padding: 18px;
+}
+
+.kabar-card .poster-cover-banner.is-card {
+  margin-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}
+
+.kabar-card-secondary .poster-cover-banner.is-card {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  min-height: 155px;
+}
+
+.poster-cover-banner.is-modal {
+  height: 100%;
+  margin-bottom: 0;
+  border-radius: 0;
+  border: none;
+  padding: 24px 28px;
+}
+
+.poster-cover-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  border-color: rgba(201, 165, 90, 0.42);
+}
+
+.poster-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.poster-cover-brand {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.poster-cover-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(201, 165, 90, 0.22);
+  color: inherit;
+}
+
+.poster-cover-center {
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.poster-cover-ornament {
+  display: block;
+  font-size: 13px;
+  color: #c9a55a;
+  margin-bottom: 6px;
+}
+
+.poster-cover-banner.is-emerald .poster-cover-ornament {
+  color: #e7c87e;
+}
+
+.poster-cover-title {
+  font-family: Georgia, serif;
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.poster-cover-banner.is-card .poster-cover-title {
+  font-size: 16px;
+}
+
+.poster-cover-quote {
+  margin: 8px auto 0;
+  max-width: 46ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0.84;
+  font-style: italic;
+}
+
+.poster-cover-bottom {
+  display: flex;
+  justify-content: center;
+}
+
+.poster-cover-citation {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import usePublicArticles from '../../hooks/usePublicArticles.js';
 import Container from '../common/Container.jsx';
 import Button from '../common/Button.jsx';
+import PosterCoverBanner from './PosterCoverBanner.jsx';
 
 const CAT_COLORS = {
   Poster:   { bg: '#FDE8EC', text: '#9F1224' },
@@ -73,7 +74,7 @@ export default function KabarMasjidPreview() {
                 aria-label={`Baca artikel: ${artikel.title}`}
               >
                 <div className="kabar-card-body">
-                  {imageUrl && (
+                  {imageUrl ? (
                     <img
                       className="kabar-card-image"
                       src={imageUrl}
@@ -81,7 +82,9 @@ export default function KabarMasjidPreview() {
                       loading="eager"
                       onError={(event) => { event.currentTarget.hidden = true; }}
                     />
-                  )}
+                  ) : artikel.posterCard ? (
+                    <PosterCoverBanner artikel={artikel} variant="featured" />
+                  ) : null}
                   <div className="kabar-card-meta">
                     <span 
                       className="kabar-card-category"
@@ -131,7 +134,7 @@ export default function KabarMasjidPreview() {
                   aria-label={`Baca artikel: ${artikel.title}`}
                 >
                   <div className="kabar-card-body">
-                    {imageUrl && (
+                    {imageUrl ? (
                       <img
                         className="kabar-card-image kabar-card-image-secondary"
                         src={imageUrl}
@@ -139,7 +142,9 @@ export default function KabarMasjidPreview() {
                         loading="eager"
                         onError={(event) => { event.currentTarget.hidden = true; }}
                       />
-                    )}
+                    ) : artikel.posterCard ? (
+                      <PosterCoverBanner artikel={artikel} variant="card" />
+                    ) : null}
                     <div className="kabar-card-meta">
                       <span
                         className="kabar-card-category"

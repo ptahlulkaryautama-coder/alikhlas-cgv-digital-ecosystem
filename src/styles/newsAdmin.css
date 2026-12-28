@@ -386,3 +386,149 @@
 .sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 @media (max-width:900px) { .news-action-bar,.editorial-library-head { align-items:stretch; flex-direction:column; } .news-workflow-hint { overflow-x:auto; padding-bottom:2px; } }
 @media (max-width:680px) { .editorial-library-head,.editorial-filter-row { padding-inline:18px; } .editorial-row { grid-template-columns:76px minmax(0,1fr); gap:13px; } .editorial-cover { width:76px; } .editorial-review-button { grid-column:1/-1; justify-content:center; } .editorial-meta i,.editorial-meta span:nth-of-type(n+3) { display:none; } }
+
+/* ── Compact Poster Thumbnail for Admin NewsTable ───────────────────────── */
+.poster-cover-banner.is-compact {
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.poster-cover-banner.is-compact.is-sand {
+  background: linear-gradient(145deg, #fbf6ea 0%, #efe2c1 100%);
+  color: #0c2b1d;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+}
+
+.poster-cover-banner.is-compact.is-emerald {
+  background: linear-gradient(145deg, #0b291b 0%, #164832 100%);
+  color: #faf6ee;
+  border: 1px solid rgba(231, 200, 126, 0.35);
+}
+
+.poster-cover-banner.is-compact.is-warm {
+  background: linear-gradient(145deg, #fcf4e5 0%, #f1dcb3 100%);
+  color: #123927;
+  border: 1px solid rgba(184, 134, 43, 0.38);
+}
+
+.poster-cover-compact-cat {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.poster-cover-compact-mark {
+  font-size: 9px;
+  color: #c9a55a;
+}
+
+/* Modal poster variant */
+.poster-cover-banner.is-modal {
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.poster-cover-banner.is-modal.is-sand {
+  background: linear-gradient(145deg, #fbf6ea 0%, #efe2c1 100%);
+  color: #0c2b1d;
+}
+
+.poster-cover-banner.is-modal.is-emerald {
+  background: linear-gradient(145deg, #0b291b 0%, #164832 100%);
+  color: #faf6ee;
+}
+
+.poster-cover-banner.is-modal.is-warm {
+  background: linear-gradient(145deg, #fcf4e5 0%, #f1dcb3 100%);
+  color: #123927;
+}
+
+.poster-cover-banner.is-modal .poster-cover-frame {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+}
+
+.poster-cover-banner.is-modal .poster-cover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.poster-cover-banner.is-modal .poster-cover-brand {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.poster-cover-banner.is-modal .poster-cover-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(201, 165, 90, 0.22);
+}
+
+.poster-cover-banner.is-modal .poster-cover-center {
+  text-align: center;
+}
+
+.poster-cover-banner.is-modal .poster-cover-ornament {
+  display: block;
+  font-size: 13px;
+  color: #c9a55a;
+  margin-bottom: 4px;
+}
+
+.poster-cover-banner.is-modal .poster-cover-title {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.poster-cover-banner.is-modal .poster-cover-quote {
+  margin: 6px auto 0;
+  max-width: 48ch;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.poster-cover-banner.is-modal .poster-cover-bottom {
+  display: flex;
+  justify-content: center;
+}
+
+.poster-cover-banner.is-modal .poster-cover-citation {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 165, 90, 0.45);
+}

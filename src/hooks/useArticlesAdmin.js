@@ -13,7 +13,12 @@ function mapArticle(row, signedImage = '') {
 }
 
 export default function useArticlesAdmin() {
-  const fallback = kabarRepository.getAll();
+  const fallback = kabarRepository.getAll().map((item) => ({
+    ...item,
+    content: item.body,
+    source: 'repository',
+    environment: 'production',
+  }));
   const [state, setState] = useState({ articles: fallback, source: 'repository', loading: true, error: '' });
   const load = useCallback(async () => {
     setState((current) => ({ ...current, loading: true, error: '' }));
@@ -21,13 +26,18 @@ export default function useArticlesAdmin() {
     const { data, error } = await client.from('content_articles')
       .select('id,slug,title,excerpt,body,category,tags,cover_image_url,cover_image_path,author_label,visibility,workflow_status,version,created_by,rejection_reason,published_at,updated_at,environment')
       .order('updated_at', { ascending: false }).limit(100);
+    if (error) {
+      setState({ articles: fallback, source: 'repository', loading: false, error: 'Artikel Supabase belum tersedia; menampilkan repository lokal.' });
+      return;
+    }
     const rows = data ?? [];
     const paths = rows.map((row) => row.cover_image_path).filter(Boolean);
     const signed = paths.length ? await client.storage.from('content-article-test-media').createSignedUrls(paths, 3600) : { data: [] };
     const signedByPath = new Map((signed.data ?? []).map((item) => [item.path, item.signedUrl]));
-    setState(error
-      ? { articles: fallback, source: 'repository', loading: false, error: 'Artikel Supabase belum tersedia; menampilkan repository lokal.' }
-      : { articles: rows.map((row) => mapArticle(row, signedByPath.get(row.cover_image_path))), source: 'supabase', loading: false, error: '' });
+    const remote = rows.map((row) => mapArticle(row, signedByPath.get(row.cover_image_path)));
+    const remoteSlugs = new Set(remote.map((item) => item.slug));
+    const repoOnly = fallback.filter((item) => !remoteSlugs.has(item.slug));
+    setState({ articles: [...remote, ...repoOnly], source: 'supabase', loading: false, error: '' });
   }, []);
   useEffect(() => { void load(); }, [load]);
   return { ...state, retry: load };

@@ -16,7 +16,9 @@
  */
 
 import React, { useState, useMemo } from 'react';
+import AdminIcon from '../components/dashboard/AdminIcons.jsx';
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx';
+import PosterCoverBanner from '../components/news/PosterCoverBanner.jsx';
 import NewsActionButtons from '../components/newsAdmin/NewsActionButtons.jsx';
 import NewsTable from '../components/newsAdmin/NewsTable.jsx';
 import ArticleEditor from '../components/newsAdmin/ArticleEditor.jsx';
@@ -28,6 +30,7 @@ import '../styles/newsAdmin.css';
 export default function NewsAdmin() {
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [editorArticle, setEditorArticle] = useState(undefined);
+  const [editorInitialDraft, setEditorInitialDraft] = useState(null);
   const [editorInitialCategory, setEditorInitialCategory] = useState('Kegiatan');
   const { articles: newsArticles, source, error: sourceError, retry } = useArticlesAdmin();
   const sourceStatus = { label: source === 'supabase' ? 'Supabase terhubung' : 'Repository lokal' };
@@ -50,7 +53,7 @@ export default function NewsAdmin() {
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}
         <div className="db-top-banner">
-          <div className="db-banner-icon">📰</div>
+          <div className="db-banner-icon"><AdminIcon name="kabar" size={24} /></div>
           <div className="db-banner-content">
             <div className="db-banner-title">Pusat Pengelolaan Warta &amp; Kabar Masjid</div>
             <div className="db-banner-sub">Masjid Al Ikhlas Cipta Greenville · DKM Al Ikhlas CGV</div>
@@ -156,6 +159,7 @@ export default function NewsAdmin() {
               type="button"
               className="fin-btn fin-btn-primary"
               onClick={() => {
+                setEditorInitialDraft(null);
                 setEditorInitialCategory('Poster');
                 setEditorArticle(null);
               }}
@@ -166,6 +170,7 @@ export default function NewsAdmin() {
               type="button"
               className="fin-btn"
               onClick={() => {
+                setEditorInitialDraft(null);
                 setEditorInitialCategory('Renungan');
                 setEditorArticle(null);
               }}
@@ -177,7 +182,7 @@ export default function NewsAdmin() {
 
         {/* ── Action Buttons ───────────────────────────────────────────── */}
         <div className="db-sec-eyebrow">Aksi Penerbitan</div>
-        <NewsActionButtons onCreate={() => { setEditorInitialCategory('Kegiatan'); setEditorArticle(null); }} />
+        <NewsActionButtons onCreate={() => { setEditorInitialDraft(null); setEditorInitialCategory('Kegiatan'); setEditorArticle(null); }} />
         {sourceError && <p className="fin-import-message" role="status">{sourceError}</p>}
 
         {/* ── Articles Table with Filters ──────────────────────────────── */}
@@ -226,8 +231,9 @@ export default function NewsAdmin() {
       {editorArticle !== undefined && (
         <ArticleEditor
           article={editorArticle}
+          initialDraft={editorInitialDraft}
           initialCategory={editorInitialCategory}
-          onClose={() => setEditorArticle(undefined)}
+          onClose={() => { setEditorArticle(undefined); setEditorInitialDraft(null); }}
           onSaved={retry}
         />
       )}
@@ -262,12 +268,16 @@ export default function NewsAdmin() {
             }}
           >
             {/* Cover Image */}
-            <div style={{ position: 'relative', width: '100%', height: '220px', background: '#0c2b1d' }}>
-              <img
-                src={selectedArticle.image}
-                alt=""
-                style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-              />
+            <div style={{ position: 'relative', width: '100%', height: '240px', background: '#0c2b1d', overflow: 'hidden', borderRadius: '16px 16px 0 0' }}>
+              {selectedArticle.image ? (
+                <img
+                  src={selectedArticle.image}
+                  alt=""
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.92 }}
+                />
+              ) : (
+                <PosterCoverBanner artikel={selectedArticle} variant="modal" />
+              )}
               <button
                 onClick={() => setSelectedArticle(null)}
                 style={{
@@ -389,7 +399,12 @@ export default function NewsAdmin() {
               </div>
             </div>
 
-            <ArticleWorkflowActions article={selectedArticle} onEdit={() => { setEditorArticle(selectedArticle); setSelectedArticle(null); }} onChanged={async () => { setSelectedArticle(null); await retry(); }} />
+            <ArticleWorkflowActions
+              article={selectedArticle}
+              onEdit={() => { setEditorInitialDraft(null); setEditorArticle(selectedArticle); setSelectedArticle(null); }}
+              onCloneToDraft={(art) => { setEditorInitialDraft(art); setEditorArticle(null); setSelectedArticle(null); }}
+              onChanged={async () => { setSelectedArticle(null); await retry(); }}
+            />
             {/* Read-only Footer */}
             <div
               style={{

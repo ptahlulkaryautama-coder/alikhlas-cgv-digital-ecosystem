@@ -24,8 +24,10 @@ function validate(form) {
   return errors;
 }
 
-export default function ArticleEditor({ article = null, initialCategory = 'Kegiatan', onClose, onSaved }) {
-  const [form,setForm] = useState(article ? { title:article.title,slug:article.slug,category:article.category,excerpt:article.excerpt??'',body:article.content??'',authorLabel:article.author??'',visibility:article.visibility??'Pengurus',coverImageUrl:article.imagePath?'':article.image??'',tags:(article.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
+export default function ArticleEditor({ article = null, initialDraft = null, initialCategory = 'Kegiatan', onClose, onSaved }) {
+  const seed = article || initialDraft;
+  const seedImageUrl = seed && !seed.imagePath && /^https:\/\//i.test(seed.image || '') ? seed.image : '';
+  const [form,setForm] = useState(seed ? { title:seed.title??'',slug:seed.slug??'',category:seed.category??(initialCategory||'Kegiatan'),excerpt:seed.excerpt??'',body:seed.content??seed.body??'',authorLabel:seed.author??'',visibility:seed.visibility??'Pengurus',coverImageUrl:seedImageUrl,tags:(seed.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
   const [capability,setCapability] = useState({ writes_enabled:false,test_mode_enabled:false,media_test_enabled:false,can_write:false });
   const [message,setMessage] = useState('');
   const [saving,setSaving] = useState(false);
@@ -73,7 +75,7 @@ export default function ArticleEditor({ article = null, initialCategory = 'Kegia
   const previewImage=localPreview||article?.image||form.coverImageUrl;
   return <div className="article-editor-scrim" onMouseDown={(event)=>event.target===event.currentTarget&&onClose()}>
     <section className="article-editor" role="dialog" aria-modal="true" aria-labelledby="article-editor-title">
-      <header className="article-editor-header"><div><span className="db-sec-eyebrow">EDITORIAL WORKSPACE</span><h2 id="article-editor-title">{article?'Edit Draft Artikel':'Tulis Artikel Baru'}</h2><p>Draft tidak langsung tampil di website.</p></div><button className="article-editor-close" type="button" onClick={onClose} aria-label="Tutup editor">×</button></header>
+      <header className="article-editor-header"><div><span className="db-sec-eyebrow">EDITORIAL WORKSPACE</span><h2 id="article-editor-title">{article?'Edit Draft Artikel':initialDraft?'Salin ke Draft Supabase':'Tulis Artikel Baru'}</h2><p>Draft tidak langsung tampil di website.</p></div><button className="article-editor-close" type="button" onClick={onClose} aria-label="Tutup editor">×</button></header>
       <div className="article-editor-grid"><form className="article-editor-form" onSubmit={(event)=>{event.preventDefault();void save();}}>
         <div className="article-form-row"><label>Judul artikel *<input value={form.title} onChange={(e)=>update('title',e.target.value)} maxLength="180" />{errors.title&&<small role="alert">{errors.title}</small>}</label><label>Slug URL *<input value={form.slug} onChange={(e)=>update('slug',editSlug(e.target.value))} onBlur={(e)=>update('slug',slugify(e.target.value))} maxLength="160" />{errors.slug&&<small role="alert">{errors.slug}</small>}</label></div>
         <div className="article-form-row"><label>Kategori *<input value={form.category} onChange={(e)=>update('category',e.target.value)} maxLength="80" />{errors.category&&<small role="alert">{errors.category}</small>}</label><label>Akses<select value={form.visibility} onChange={(e)=>update('visibility',e.target.value)}><option>Pengurus</option><option>Publik</option></select></label></div>

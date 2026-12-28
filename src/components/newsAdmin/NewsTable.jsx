@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import PosterCoverBanner from '../news/PosterCoverBanner.jsx';
 
 const SearchIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>;
 const ArticleMark = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 12h6M10 16h6"/></svg>;
@@ -32,14 +33,18 @@ export default function NewsTable({ articles, onReviewArticle }) {
     <div className="editorial-list">
       {filtered.map((article)=><article className="editorial-row" key={article.id}>
         <div className="editorial-cover">
-          {article.image?<img src={article.image} alt="" loading="lazy" onError={(event)=>{event.currentTarget.hidden=true;event.currentTarget.nextElementSibling.hidden=false;}}/>:null}
-          <span className="editorial-cover-fallback" hidden={Boolean(article.image)}><ArticleMark/></span>
+          {article.image ? (
+            <img src={article.image} alt="" loading="lazy" onError={(event)=>{event.currentTarget.hidden=true;event.currentTarget.nextElementSibling.hidden=false;}}/>
+          ) : article.posterCard ? (
+            <PosterCoverBanner artikel={article} variant="compact" />
+          ) : null}
+          <span className="editorial-cover-fallback" hidden={Boolean(article.image || article.posterCard)}><ArticleMark/></span>
         </div>
         <div className="editorial-row-main">
           <div className="editorial-row-top"><span className="editorial-category">{article.category||'Umum'}</span><span className={`status-badge ${statusClass(article.status)}`}>{article.status||'Draft'}</span></div>
           <h3>{article.title}</h3>
           <p>{article.excerpt||'Belum ada ringkasan artikel.'}</p>
-          <div className="editorial-meta"><span>{article.author||'Tim Redaksi'}</span><i aria-hidden="true"/><span>{article.date||'Belum terbit'}</span><i aria-hidden="true"/><span>{article.visibility||'Pengurus'}</span></div>
+          <div className="editorial-meta"><span>{article.author||'Tim Redaksi'}</span><i aria-hidden="true"/><span>{article.date||'Belum terbit'}</span><i aria-hidden="true"/><span>{article.visibility||'Pengurus'}</span><i aria-hidden="true"/><span>{article.source === 'supabase' ? 'Supabase' : 'Portal Live'}</span></div>
         </div>
         <button className="editorial-review-button" type="button" onClick={()=>onReviewArticle(article)}><span>Kelola artikel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </article>)}
