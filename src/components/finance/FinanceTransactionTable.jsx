@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import AdminIcon from '../dashboard/AdminIcons.jsx';
 import { 
   mockTransactionsNovember,
   mockTransactionsOktober,
@@ -26,6 +27,8 @@ function getPillClass(kategori) {
 
 export default function FinanceTransactionTable({ selectedPeriod = 'november2026', data = null, source = 'fallback' }) {
   const [activeAccount, setActiveAccount] = useState('kas_masjid'); // 'kas_masjid' | 'jpu' | 'all'
+  const [directionFilter, setDirectionFilter] = useState('all'); // 'all' | 'income' | 'expense'
+  const [searchQuery, setSearchQuery] = useState('');
   const activePeriod = financePeriods[selectedPeriod] || financePeriods.november2026;
   const money = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
   
@@ -63,14 +66,42 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
               ? mockTransactionsMei 
               : mockTransactionsJuni;
 
-  const periodLabel = data?.period || (activePeriod.periodRange ? `${activePeriod.label} (${activePeriod.periodRange})` : activePeriod.label);
+  const periodLabel = data?.period || activePeriod.periodRange || activePeriod.label;
+
+  const filteredList = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return list.filter((trx) => {
+      if (directionFilter === 'income' && trx.masuk === '-') return false;
+      if (directionFilter === 'expense' && trx.keluar === '-') return false;
+      if (!q) return true;
+      return [trx.keterangan, trx.kategori, trx.tanggal]
+        .some((field) => String(field || '').toLowerCase().includes(q));
+    });
+  }, [list, directionFilter, searchQuery]);
+
+  function scrollToSection(headingId) {
+    const heading = document.getElementById(headingId);
+    const target = heading?.closest('section') || heading;
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (headingId === 'finance-manual-dkm') {
+      const firstInput = target.querySelector('input:not([disabled]), select:not([disabled])');
+      if (firstInput) {
+        window.setTimeout(() => firstInput.focus({ preventScroll: true }), 350);
+      }
+    }
+  }
+
+  function handlePrintPdf() {
+    window.print();
+  }
 
   return (
     <div className="fin-table-container">
       <div className="fin-table-header-block">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <div className="fin-table-title">Riwayat Transaksi (Read-only)</div>
+            <div className="fin-table-title">Riwayat Transaksi</div>
             <div style={{ fontSize: '12px', color: '#6b7f74', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span>Transaksi periode {periodLabel}</span>
               <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '12px', background: activePeriod.status === 'Terverifikasi' ? '#E8F5EE' : '#FFF3CD', color: activePeriod.status === 'Terverifikasi' ? '#0F6130' : '#856404', border: activePeriod.status === 'Terverifikasi' ? '1px solid rgba(15,97,48,.2)' : '1px solid #FFEEBA' }}>
@@ -79,16 +110,46 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
             </div>
           </div>
           <div className="fin-table-actions">
-            <button className="fin-btn fin-btn-primary" disabled aria-disabled="true" title="Fungsi tulis tidak aktif">
-              + Tambah transaksi
+            <button type="button" className="fin-btn fin-btn-primary" onClick={() => scrollToSection('finance-manual-dkm')}>
+              <AdminIcon name="plus" size={14} /> Tambah transaksi
             </button>
-            <button className="fin-btn" disabled aria-disabled="true">
-              Export PDF
+            <button type="button" className="fin-btn" onClick={() => scrollToSection('finance-import-dkm')}>
+              <AdminIcon name="excel" size={14} /> Import Excel
             </button>
-            <button className="fin-btn" disabled aria-disabled="true">
-              Sinkron Google Sheet
+            <button type="button" className="fin-btn" onClick={handlePrintPdf}>
+              <AdminIcon name="printer" size={14} /> Cetak / PDF
             </button>
           </div>
+        </div>
+
+        <div className="fin-table-filterbar">
+          <div className="fin-filter-pills" role="group" aria-label="Filter jenis transaksi">
+            {[
+              { id: 'all', label: `Semua (${list.length})` },
+              { id: 'income', label: 'Kas Masuk' },
+              { id: 'expense', label: 'Kas Keluar' },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                className={`fin-filter-pill${directionFilter === pill.id ? ` is-active is-${pill.id}` : ''}`}
+                onClick={() => setDirectionFilter(pill.id)}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+          <label className="fin-search-wrap">
+            <AdminIcon name="search" size={14} className="fin-search-icon" />
+            <input
+              type="search"
+              className="fin-search-input"
+              placeholder="Cari keterangan atau kategori..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Cari transaksi kas"
+            />
+          </label>
         </div>
 
         {isMultiAccountPeriod && !data && (
@@ -99,7 +160,7 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
               className={`fin-btn ${activeAccount === 'kas_masjid' ? 'fin-btn-primary' : ''}`}
               style={{ fontSize: '12px', padding: '6px 14px' }}
             >
-              🏛️ Kas Masjid ({selectedPeriod === 'oktober2026' ? mockTransactionsOktober.length : selectedPeriod === 'september2026' ? mockTransactionsSeptember.length : mockTransactionsAgustus.length} Baris)
+              <AdminIcon name="building" size={13} /> Kas Masjid ({selectedPeriod === 'oktober2026' ? mockTransactionsOktober.length : selectedPeriod === 'september2026' ? mockTransactionsSeptember.length : mockTransactionsAgustus.length} Baris)
             </button>
             <button
               type="button"
@@ -107,7 +168,7 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
               className={`fin-btn ${activeAccount === 'jpu' ? 'fin-btn-primary' : ''}`}
               style={{ fontSize: '12px', padding: '6px 14px' }}
             >
-              🤝 Jumat Peduli Umat / JPU ({selectedPeriod === 'oktober2026' ? mockTransactionsOktoberJPU.length : selectedPeriod === 'september2026' ? mockTransactionsSeptemberJPU.length : mockTransactionsJPU.length} Baris)
+              <AdminIcon name="heartHand" size={13} /> Jumat Peduli Umat / JPU ({selectedPeriod === 'oktober2026' ? mockTransactionsOktoberJPU.length : selectedPeriod === 'september2026' ? mockTransactionsSeptemberJPU.length : mockTransactionsJPU.length} Baris)
             </button>
             <button
               type="button"
@@ -135,7 +196,13 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
             </tr>
           </thead>
           <tbody>
-            {list.map((trx) => (
+            {filteredList.length === 0 ? (
+              <tr>
+                <td colSpan={isMultiAccountPeriod && activeAccount === 'all' ? 7 : 6} style={{ textAlign: 'center', padding: '32px 24px', color: '#6b7f74' }}>
+                  Tidak ada transaksi yang cocok dengan filter pencarian.
+                </td>
+              </tr>
+            ) : filteredList.map((trx) => (
               <tr key={trx.id}>
                 <td style={{ whiteSpace: 'nowrap' }}>{trx.tanggal}</td>
                 {isMultiAccountPeriod && activeAccount === 'all' && (
@@ -168,11 +235,11 @@ export default function FinanceTransactionTable({ selectedPeriod = 'november2026
 
       <div style={{ background: '#FAFAFA', padding: '16px 24px', borderTop: '1px solid #E5E5E5', fontSize: '12px', color: '#6b7f74', textAlign: 'center', fontWeight: 500 }}>
         {activePeriod.jpu && activeAccount === 'jpu' ? (
-          <span>{list.length} transaksi ditampilkan · Masuk JPU: {activePeriod.jpu.kasMasuk} | Keluar JPU: {activePeriod.jpu.kasKeluar} | Saldo JPU: {activePeriod.jpu.saldoAkhir}</span>
+          <span>{filteredList.length} dari {list.length} transaksi ditampilkan · Masuk JPU: {activePeriod.jpu.kasMasuk} | Keluar JPU: {activePeriod.jpu.kasKeluar} | Saldo JPU: {activePeriod.jpu.saldoAkhir}</span>
         ) : activePeriod.combined && activeAccount === 'all' ? (
-          <span>{list.length} transaksi ditampilkan · Total Kas Masjid: {activePeriod.saldoAkhir} | Total JPU: {activePeriod.jpu?.saldoAkhir} | Total Likuiditas: {activePeriod.combined.totalSaldoAkhir}</span>
+          <span>{filteredList.length} dari {list.length} transaksi ditampilkan · Total Kas Masjid: {activePeriod.saldoAkhir} | Total JPU: {activePeriod.jpu?.saldoAkhir} | Total Likuiditas: {activePeriod.combined.totalSaldoAkhir}</span>
         ) : (
-          <span>{list.length} transaksi ditampilkan · Masuk: {activePeriod.kasMasuk} | Keluar: {activePeriod.kasKeluar} | Saldo: {activePeriod.saldoAkhir}</span>
+          <span>{filteredList.length} dari {list.length} transaksi ditampilkan · Masuk: {activePeriod.kasMasuk} | Keluar: {activePeriod.kasKeluar} | Saldo: {activePeriod.saldoAkhir}</span>
         )}
       </div>
     </div>

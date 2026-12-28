@@ -48,7 +48,7 @@ export default function Transparency() {
                 </span>
               </div>
               <p className="verified-banner-text">
-                Buku Kas Masjid Periode <strong>November 2026</strong> (Kas Masjid: <strong>Rp 9.409.860</strong> · Dana Sosial JPU per 31 Okt: <strong>Rp 5.050.000</strong> · Total Likuiditas: <strong>Rp 14.459.860</strong>) telah diteliti dan disahkan resmi oleh <strong>Karya HP (Ketua DKM)</strong>, <strong>Zulhendy M (Sekretaris)</strong>, dan <strong>Bambang S (Bendahara)</strong> dengan rekening resmi BSI No. Rek <strong>1500600069</strong>.
+                Buku Kas Masjid Periode <strong>November 2026</strong> (Kas Masjid: <strong>Rp 9.409.860</strong> · Dana Sosial JPU per 31 Okt: <strong>Rp 5.050.000</strong> · Gabungan Kas + JPU: <strong>Rp 14.459.860</strong>) telah diteliti dan disahkan resmi oleh <strong>Karya HP (Ketua DKM)</strong>, <strong>Zulhendy M (Sekretaris)</strong>, dan <strong>Bambang S (Bendahara)</strong> dengan rekening resmi BSI No. Rek <strong>1500600069</strong>.
               </p>
             </div>
           </div>

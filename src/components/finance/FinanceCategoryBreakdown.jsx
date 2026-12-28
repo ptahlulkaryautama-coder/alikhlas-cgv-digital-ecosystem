@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { financePeriods } from '../../data/siteContent.js';
 import DonutChart from '../common/DonutChart.jsx';
+import AdminIcon from '../dashboard/AdminIcons.jsx';
 import '../../styles/financeAdmin.css';
 
 export default function FinanceCategoryBreakdown({ selectedPeriod = 'november2026', data = null }) {
   const [activeTab, setActiveTab] = useState('both'); // 'income' | 'expense' | 'both'
+  const [hoveredIncomeIdx, setHoveredIncomeIdx] = useState(null);
+  const [hoveredExpenseIdx, setHoveredExpenseIdx] = useState(null);
   const activePeriod = financePeriods[selectedPeriod] || financePeriods.november2026;
   const format = (amount) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
 
@@ -108,22 +111,31 @@ export default function FinanceCategoryBreakdown({ selectedPeriod = 'november202
         <div style={{ display: 'grid', gridTemplateColumns: activeTab === 'both' ? 'repeat(auto-fit, minmax(280px, 1fr))' : '1fr', gap: '24px', marginTop: '16px' }}>
           {/* Donut 1: Kas Masuk */}
           {(activeTab === 'both' || activeTab === 'income') && (
-            <div style={{ background: '#FAF9F6', padding: '20px', borderRadius: '12px', border: '1px solid #EAE8E2' }}>
+            <div style={{ background: '#FAF9F6', padding: '20px', borderRadius: '14px', border: '1px solid #EAE8E2' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <strong style={{ fontSize: '14px', color: '#0f6130' }}>🟢 Sumber Kas Masuk</strong>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0c2b1d' }}>{activePeriod?.kasMasuk || format(incomeTotal)}</span>
+                <strong style={{ fontSize: '14px', color: '#0f6130', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <AdminIcon name="income" size={16} /> Sumber Kas Masuk
+                </strong>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0c2b1d', fontVariantNumeric: 'tabular-nums' }}>{activePeriod?.kasMasuk || format(incomeTotal)}</span>
               </div>
               <DonutChart
                 items={incomeSources}
                 centerLabel="Total Masuk"
                 centerValue={activePeriod?.kasMasuk || format(incomeTotal)}
-                size={160}
-                strokeWidth={20}
+                size={168}
+                strokeWidth={22}
                 ariaLabel={`Donut Sumber Masuk ${periodLabel}`}
+                activeIndex={hoveredIncomeIdx}
+                onHoverChange={setHoveredIncomeIdx}
               />
               <div className="fin-legend-list" style={{ marginTop: '16px' }}>
                 {incomeSources.map((item, idx) => (
-                  <div className="fin-legend-item" key={idx}>
+                  <div
+                    className={`fin-legend-item${hoveredIncomeIdx === idx ? ' is-active' : ''}`}
+                    key={idx}
+                    onMouseEnter={() => setHoveredIncomeIdx(idx)}
+                    onMouseLeave={() => setHoveredIncomeIdx(null)}
+                  >
                     <div className="fin-legend-color" style={{ background: item.color || '#0c2b1d' }}></div>
                     <div className="fin-legend-label">{item.label}</div>
                     <div className="fin-legend-pct">{item.percent}%</div>
@@ -135,22 +147,31 @@ export default function FinanceCategoryBreakdown({ selectedPeriod = 'november202
 
           {/* Donut 2: Realisasi Kas Keluar */}
           {(activeTab === 'both' || activeTab === 'expense') && (
-            <div style={{ background: '#FAF9F6', padding: '20px', borderRadius: '12px', border: '1px solid #EAE8E2' }}>
+            <div style={{ background: '#FAF9F6', padding: '20px', borderRadius: '14px', border: '1px solid #EAE8E2' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <strong style={{ fontSize: '14px', color: '#9b2113' }}>🔴 Realisasi Pengeluaran</strong>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0c2b1d' }}>{activePeriod?.kasKeluar || format(totalExpenseVal)}</span>
+                <strong style={{ fontSize: '14px', color: '#9b2113', display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <AdminIcon name="expense" size={16} /> Realisasi Pengeluaran
+                </strong>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#0c2b1d', fontVariantNumeric: 'tabular-nums' }}>{activePeriod?.kasKeluar || format(totalExpenseVal)}</span>
               </div>
               <DonutChart
                 items={expenseItemsWithPct}
                 centerLabel="Total Keluar"
                 centerValue={activePeriod?.kasKeluar || format(totalExpenseVal)}
-                size={160}
-                strokeWidth={20}
+                size={168}
+                strokeWidth={22}
                 ariaLabel={`Donut Pengeluaran ${periodLabel}`}
+                activeIndex={hoveredExpenseIdx}
+                onHoverChange={setHoveredExpenseIdx}
               />
               <div className="fin-legend-list" style={{ marginTop: '16px' }}>
                 {expenseItemsWithPct.map((item, idx) => (
-                  <div className="fin-legend-item" key={idx}>
+                  <div
+                    className={`fin-legend-item${hoveredExpenseIdx === idx ? ' is-active' : ''}`}
+                    key={idx}
+                    onMouseEnter={() => setHoveredExpenseIdx(idx)}
+                    onMouseLeave={() => setHoveredExpenseIdx(null)}
+                  >
                     <div className="fin-legend-color" style={{ background: item.color || '#9b2113' }}></div>
                     <div className="fin-legend-label">{item.label}</div>
                     <div className="fin-legend-pct">{item.percent}%</div>

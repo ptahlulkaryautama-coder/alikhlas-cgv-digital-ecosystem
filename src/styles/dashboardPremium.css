@@ -43,11 +43,11 @@
 /* Sidebar containment guard — keeps dashboard navigation isolated from page-level CSS. */
 .dashboard-root .db-sidebar {
   position: fixed !important;
-  top: 28px !important;
+  top: 0 !important;
   left: 0 !important;
   width: var(--db-sidebar-w) !important;
   max-width: var(--db-sidebar-w) !important;
-  height: calc(100vh - 28px) !important;
+  height: 100vh !important;
   display: flex !important;
   flex-direction: column !important;
   overflow-x: hidden !important;
@@ -319,6 +319,48 @@
 .dashboard-root .settings-info-value.is-warning { color:var(--db-warn-text); font-weight:750; }
 @media (max-width:640px) { .dashboard-root .db-action-cluster,.dashboard-root .db-action-cluster .fin-btn { width:100%; } .dashboard-root .db-report-footer { align-items:flex-start; flex-direction:column; } }
 @media (max-width:720px) { .dashboard-root .settings-actions,.dashboard-root .settings-actions .fin-btn { width:100%; } .dashboard-root .settings-form-grid-2,.dashboard-root .settings-form-grid-3 { grid-template-columns:1fr; } .dashboard-root .settings-system-card { padding:8px 18px; } .dashboard-root .settings-info-row { align-items:flex-start; flex-direction:column; gap:5px; padding:12px 0; } .dashboard-root .settings-info-value { text-align:left; } }
+
+/* Settings 3-tab operational switcher */
+.dashboard-root .settings-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  margin-bottom: 24px;
+  background: #fffefa;
+  border: 1px solid rgba(20, 72, 47, 0.12);
+  border-radius: 14px;
+  box-shadow: var(--db-sh-sm);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.dashboard-root .settings-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--db-text-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.dashboard-root .settings-tab-btn:hover {
+  background: rgba(12, 43, 29, 0.05);
+  color: #0c2b1d;
+}
+.dashboard-root .settings-tab-btn.is-active {
+  background: #0c2b1d;
+  color: #f1d48f;
+  box-shadow: 0 4px 12px rgba(12, 43, 29, 0.18);
+}
 
 /* ── Mobile viewport containment & responsive drawer guard ────────────────── */
 .dashboard-root {

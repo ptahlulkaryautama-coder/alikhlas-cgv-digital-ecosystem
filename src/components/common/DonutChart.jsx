@@ -11,8 +11,19 @@ export default function DonutChart({
   size = 170,
   strokeWidth = 22,
   ariaLabel = 'Donut Chart',
+  activeIndex = null,
+  onHoverChange = null,
 }) {
-  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const [internalIndex, setInternalIndex] = useState(null);
+  const hoveredIndex = activeIndex !== null ? activeIndex : internalIndex;
+
+  const setHovered = (idx) => {
+    if (typeof onHoverChange === 'function') {
+      onHoverChange(idx);
+    } else {
+      setInternalIndex(idx);
+    }
+  };
 
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -79,16 +90,18 @@ export default function DonutChart({
             r={radius}
             fill="transparent"
             stroke={slice.color}
-            strokeWidth={hoveredIndex === idx ? strokeWidth + 4 : strokeWidth}
+            strokeWidth={hoveredIndex === idx ? strokeWidth + 5 : strokeWidth}
             strokeDasharray={`${slice.strokeDash} ${circumference}`}
             strokeDashoffset={slice.strokeOffset}
+            strokeLinecap="butt"
             style={{
-              transition: 'stroke-width 0.2s ease, opacity 0.2s ease',
+              transition: 'stroke-width 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.22s ease',
               cursor: 'pointer',
-              opacity: hoveredIndex === null || hoveredIndex === idx ? 1 : 0.45,
+              opacity: hoveredIndex === null || hoveredIndex === idx ? 1 : 0.38,
+              filter: hoveredIndex === idx ? 'drop-shadow(0 4px 10px rgba(12, 43, 29, 0.22))' : 'none',
             }}
-            onMouseEnter={() => setHoveredIndex(idx)}
-            onMouseLeave={() => setHoveredIndex(null)}
+            onMouseEnter={() => setHovered(idx)}
+            onMouseLeave={() => setHovered(null)}
           />
         ))}
       </svg>
@@ -133,6 +146,7 @@ export default function DonutChart({
             fontWeight: 800,
             lineHeight: 1.2,
             marginTop: '2px',
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           {activeItem ? `${activeItem.percentVal}%` : centerValue}

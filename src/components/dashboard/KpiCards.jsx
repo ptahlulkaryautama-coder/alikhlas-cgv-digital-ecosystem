@@ -3,6 +3,7 @@
  */
 
 import { mockKpi } from '../../data/dashboardMockData.js';
+import AdminIcon from './AdminIcons.jsx';
 
 // Loading skeleton pulse for a single value
 function KpiSkeleton() {
@@ -34,7 +35,7 @@ export default function KpiCards({
   const KPI_CONFIG = [
     {
       variant: 'v-featured',
-      watermark: '✦',
+      iconName: 'wallet',
       tag: 'Saldo Kas Masjid',
       prefix: 'Rp ',
       value: finance.saldoAkhir.value,
@@ -43,7 +44,7 @@ export default function KpiCards({
     },
     {
       variant: 'v-teal',
-      watermark: '◉',
+      iconName: 'agenda',
       tag: 'Agenda Aktif',
       suffix: 'kegiatan',
       value: agendaCount !== null ? String(agendaCount) : mockKpi.agendaBulanIni.value,
@@ -53,7 +54,7 @@ export default function KpiCards({
     },
     {
       variant: 'v-blue',
-      watermark: '◼',
+      iconName: 'program',
       tag: 'Program Berjalan',
       suffix: 'program',
       value: programCount !== null ? String(programCount) : mockKpi.programAktif.value,
@@ -63,7 +64,7 @@ export default function KpiCards({
     },
     {
       variant: 'v-green',
-      watermark: '📰',
+      iconName: 'kabar',
       tag: 'Kabar Publik',
       suffix: 'artikel',
       value: kabarCount !== null ? String(kabarCount) : '7',
@@ -105,7 +106,9 @@ export default function KpiCards({
             role="listitem"
             aria-label={`${kpi.tag}: ${kpi.value}`}
           >
-            <div className="db-kpi-wm" aria-hidden="true">{kpi.watermark}</div>
+            <div className="db-kpi-wm" aria-hidden="true">
+              <AdminIcon name={kpi.iconName} size={42} />
+            </div>
             <div className="db-kpi-tag">{kpi.tag}</div>
             <div className="db-kpi-num">
               {isLoading && kpi.isFinance ? (

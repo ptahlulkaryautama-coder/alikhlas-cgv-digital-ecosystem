@@ -64,7 +64,7 @@ export default function FinanceSummary({ isLoading, summary }) {
             Posisi saldo kas operasional masjid dan dana sosial JPU amanah jamaah.
             <br />
             <span style={{ display: 'inline-block', marginTop: '6px', padding: '4px 12px', background: 'rgba(12, 43, 29, 0.06)', borderRadius: '20px', fontWeight: 700, color: '#0c2b1d' }}>
-              Total Likuiditas Amanah (Kas + JPU): <strong>{totalLikuiditas}</strong>
+              Saldo Kas Masjid: <strong>{endingBalance}</strong> · Dana Sosial JPU terpisah: <strong>{jpuEnding}</strong> (Gabungan: {totalLikuiditas})
             </span>
           </p>
         </div>

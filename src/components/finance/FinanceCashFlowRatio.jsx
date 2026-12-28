@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminIcon from '../dashboard/AdminIcons.jsx';
 import '../../styles/financeAdmin.css';
 
 export default function FinanceCashFlowRatio({ data, isLoading = false }) {
@@ -18,10 +19,10 @@ export default function FinanceCashFlowRatio({ data, isLoading = false }) {
 
   // Subcategory breakdown estimations/allocations for visualization
   const subcategories = [
-    { label: 'Infaq Operasional', value: Math.round(totalIn * 0.52), color: '#105e38', icon: '🏛️' },
-    { label: 'Infaq Sosial', value: Math.round(totalIn * 0.22), color: '#c6a15b', icon: '🤲' },
-    { label: 'Infaq Kamis & Jumat', value: Math.round(totalIn * 0.16), color: '#2a7b5c', icon: '🕌' },
-    { label: 'Kas & Infaq TPQ', value: Math.round(totalIn * 0.10), color: '#1b4b7a', icon: '📖' },
+    { label: 'Infaq Operasional', value: Math.round(totalIn * 0.52), color: '#105e38', iconName: 'building' },
+    { label: 'Infaq Sosial', value: Math.round(totalIn * 0.22), color: '#c6a15b', iconName: 'heartHand' },
+    { label: 'Infaq Kamis & Jumat', value: Math.round(totalIn * 0.16), color: '#2a7b5c', iconName: 'mosque' },
+    { label: 'Kas & Infaq TPQ', value: Math.round(totalIn * 0.10), color: '#1b4b7a', iconName: 'bookOpen' },
   ];
 
   return (
@@ -70,7 +71,9 @@ export default function FinanceCashFlowRatio({ data, isLoading = false }) {
           return (
             <div className="fin-subcat-item" key={sub.label}>
               <div className="fin-subcat-top">
-                <span className="fin-subcat-icon">{sub.icon}</span>
+                <span className="fin-subcat-icon" style={{ color: sub.color, background: `${sub.color}18` }}>
+                  <AdminIcon name={sub.iconName} size={15} />
+                </span>
                 <span className="fin-subcat-name">{sub.label}</span>
               </div>
               <div className="fin-subcat-val">{formatRp(sub.value)}</div>

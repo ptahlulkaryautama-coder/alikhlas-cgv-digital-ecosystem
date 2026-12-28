@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { programs, agendaItems, mediaDakwahItems } from '../../data/siteContent.js';
+import { kajianFlyers } from '../../data/kajianAssets.js';
 import '../../styles/dashboard.css';
 import '../../styles/newsAdmin.css';
 
-const LOCAL_STORAGE_KEY = 'alikhlas_dkm_content_vault_v2';
+const defaultKajianImg = new URL('../../assets/cerita-kajian-rutin.jpg', import.meta.url).href;
+const defaultKajianMalamImg = new URL('../../assets/cerita-kajian-malam.jpg', import.meta.url).href;
+
+const LOCAL_STORAGE_KEY = 'alikhlas_dkm_content_vault_v3';
 
 // Initial state builder
 function getInitialData() {
@@ -27,7 +31,7 @@ function getInitialData() {
       schedule: p.schedule,
       location: p.location || 'Masjid Al Ikhlas CGV',
       description: p.description,
-      image: p.flyerImage || (idx % 2 === 0 ? '/src/assets/cerita-kajian-rutin.jpg' : '/src/assets/cerita-kajian-malam.jpg'),
+      image: (p.posterKey && kajianFlyers[p.posterKey]) || p.flyerImage || (idx % 2 === 0 ? defaultKajianImg : defaultKajianMalamImg),
       status: 'Siap Publik',
       badgeColor: '#1A7A50',
     }));
@@ -42,7 +46,7 @@ function getInitialData() {
       schedule: p.schedule,
       location: p.location || 'Masjid Al Ikhlas CGV',
       description: p.description,
-      image: p.flyerImage || '/src/assets/cerita-kajian-rutin.jpg',
+      image: (p.posterKey && kajianFlyers[p.posterKey]) || p.flyerImage || defaultKajianImg,
       status: 'Aktif Berjalan',
       badgeColor: '#2B6CB0',
     }));
@@ -51,7 +55,7 @@ function getInitialData() {
     kajian: kajianList,
     kelas: kelasList,
     media: mediaDakwahItems || [],
-    arsip: agendaItems || [],
+    arsip: (agendaItems || []).map((a) => ({ ...a })),
   };
 }
 
@@ -105,7 +109,7 @@ export default function ProgramEntityManager() {
       date: 'Desember 2026',
       location: 'Masjid Al Ikhlas CGV',
       description: '',
-      image: '/src/assets/cerita-kajian-rutin.jpg',
+      image: defaultKajianImg,
       status: 'Siap Publik',
       fileUrl: '',
       videoUrl: '',
@@ -351,9 +355,13 @@ export default function ProgramEntityManager() {
               <div
                 style={{
                   position: 'relative',
-                  height: '160px',
-                  background: '#1a3325',
+                  height: '185px',
+                  background: '#0f2a1e',
                   overflow: 'hidden',
+                  padding: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 {item.image ? (
@@ -363,7 +371,8 @@ export default function ProgramEntityManager() {
                     style={{
                       width: '100%',
                       height: '100%',
-                      objectFit: 'cover',
+                      objectFit: 'contain',
+                      borderRadius: '6px',
                       display: 'block',
                     }}
                     onError={(e) => {

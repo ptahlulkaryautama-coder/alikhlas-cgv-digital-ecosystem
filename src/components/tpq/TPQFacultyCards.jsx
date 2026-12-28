@@ -1,6 +1,8 @@
 import React from 'react';
 import Container from '../common/Container.jsx';
 
+const defaultTeacherPhoto = new URL('../../assets/cerita-kajian-rutin.jpg', import.meta.url).href;
+
 export default function TPQFacultyCards({ teachingTeam = [] }) {
   if (!teachingTeam || teachingTeam.length === 0) return null;
 
@@ -23,7 +25,7 @@ export default function TPQFacultyCards({ teachingTeam = [] }) {
               <div className="faculty-card-top">
                 <div className="faculty-photo-wrap">
                   <img
-                    src={teacher.photoUrl || '/src/assets/cerita-kajian-rutin.jpg'}
+                    src={teacher.photoUrl || defaultTeacherPhoto}
                     alt={teacher.name}
                     className="faculty-photo"
                     loading="lazy"

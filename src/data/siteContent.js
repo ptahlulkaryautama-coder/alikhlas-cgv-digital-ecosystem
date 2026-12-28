@@ -1,5 +1,10 @@
 import { kajianFlyers } from './kajianAssets.js';
 
+const ceritaKajianRutinUrl = new URL('../assets/cerita-kajian-rutin.jpg', import.meta.url).href;
+const ceritaKajianMalamUrl = new URL('../assets/cerita-kajian-malam.jpg', import.meta.url).href;
+const masjidHeroUrl = new URL('../assets/masjid-al-ikhlas-remake.png', import.meta.url).href;
+const officialLogoUrl = new URL('../assets/official-logo.png', import.meta.url).href;
+
 export const siteBrand = {
   name: 'Masjid Al Ikhlas',
   fullName: 'Masjid Al Ikhlas Cipta Greenville',
@@ -194,7 +199,7 @@ export const agendaItems = [
     meta: 'Halaman Masjid · 07:00',
     location: 'Halaman Masjid & Area Parkir',
     description: 'Pelaksanaan Sholat Idul Adha berjamaah dilanjutkan penyembelihan dan pendistribusian hewan qurban.',
-    image: '/src/assets/cerita-kajian-rutin.jpg',
+    image: ceritaKajianRutinUrl,
     status: 'Selesai / Arsip',
   },
   {
@@ -205,7 +210,7 @@ export const agendaItems = [
     meta: 'Area Masjid · Pagi 07:30',
     location: 'Area Masjid & Lingkungan Sekitar',
     description: 'Gotong royong pembersihan karpet masjid, selasar, area wudhu, dan penataan taman hijau.',
-    image: '/src/assets/masjid-al-ikhlas-remake.png',
+    image: masjidHeroUrl,
     status: 'Selesai / Arsip',
   },
   {
@@ -216,7 +221,7 @@ export const agendaItems = [
     meta: 'Aula Masjid · Ba\'da Ashar',
     location: 'Aula DKM & Rumah Warga Mustahik',
     description: 'Penyaluran sembako dan santunan tunai kepada kaum dhuafa dan warga terdampak di sekitar Greenville.',
-    image: '/src/assets/cerita-kajian-malam.jpg',
+    image: ceritaKajianMalamUrl,
     status: 'Selesai / Arsip',
   },
   {
@@ -227,7 +232,7 @@ export const agendaItems = [
     meta: "Aula Utama · Ba'da Isya",
     location: 'Ruang Rapat DKM',
     description: 'Evaluasi program kerja triwulan III dan pemaparan rencana renovasi fasilitas kanopi jamaah.',
-    image: '/src/assets/official-logo.png',
+    image: officialLogoUrl,
     status: 'Terjadwal',
   },
 ];
@@ -241,7 +246,7 @@ export const pustakaIlmuItems = [
     type: 'Buku / Kitab Rujukan',
     description: 'Panduan mengenal Allah, mengenal agama Islam dengan dalil-dalilnya, dan mengenal Nabi Muhammad shallallahu \'alaihi wa sallam.',
     fileUrl: 'https://archive.org/details/ushul-tsalatsah-terjemah',
-    image: '/src/assets/cerita-kajian-malam.jpg',
+    image: ceritaKajianMalamUrl,
     status: 'Tersedia di Perpustakaan & Unduhan',
     downloads: '142 kali diunduh',
   },
@@ -253,7 +258,7 @@ export const pustakaIlmuItems = [
     type: 'Modul Belajar PDF',
     description: 'Diktat pembelajaran tahsin dasar untuk santri dewasa dan umum, lengkap dengan diagram letak makhraj dan latihan lidah.',
     fileUrl: 'https://drive.google.com',
-    image: '/src/assets/cerita-kajian-rutin.jpg',
+    image: ceritaKajianRutinUrl,
     status: 'Tersedia Online',
     downloads: '280 kali diunduh',
   },
@@ -265,7 +270,7 @@ export const pustakaIlmuItems = [
     type: 'Kitab Rujukan Kajian',
     description: 'Kumpulan hadits shahih tentang berbakti kepada kedua orang tua, silaturahim tetangga, dan etika adab seorang muslim.',
     fileUrl: 'https://archive.org',
-    image: '/src/assets/cerita-kajian-malam.jpg',
+    image: ceritaKajianMalamUrl,
     status: 'Tersedia di Perpustakaan',
     downloads: '95 kali dipinjam',
   },
@@ -277,7 +282,7 @@ export const pustakaIlmuItems = [
     type: 'Buku Saku Digital',
     description: 'Pedoman ringkas tata cara meluruskan shaf, adab masbuq, dan dzikir ba\'da shalat fardhu di Masjid Al Ikhlas.',
     fileUrl: 'https://drive.google.com',
-    image: '/src/assets/masjid-al-ikhlas-remake.png',
+    image: masjidHeroUrl,
     status: 'Tersedia Online & Cetak',
     downloads: '512 kali dibaca',
   },

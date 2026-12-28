@@ -1,10 +1,46 @@
 import React, { useState } from 'react';
+import AdminIcon from '../dashboard/AdminIcons.jsx';
 import '../../styles/financeAdmin.css';
+
+function buildSmoothCurvePath(pts, baselineY = 240, ceilingY = 24) {
+  if (!pts.length) return '';
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  const clampY = (y) => Math.max(ceilingY, Math.min(baselineY, y));
+  const n = pts.length;
+  const slopes = [];
+  for (let i = 0; i < n - 1; i += 1) {
+    const dx = pts[i + 1].x - pts[i].x || 1;
+    slopes.push((pts[i + 1].y - pts[i].y) / dx);
+  }
+  const tangents = [slopes[0]];
+  for (let i = 1; i < n - 1; i += 1) {
+    if (slopes[i - 1] * slopes[i] <= 0) {
+      tangents.push(0);
+    } else {
+      tangents.push((slopes[i - 1] + slopes[i]) / 2);
+    }
+  }
+  tangents.push(slopes[n - 2]);
+
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const dx = p1.x - p0.x;
+    const cp1x = p0.x + dx / 3;
+    const cp1y = clampY(p0.y + (tangents[i] * dx) / 3);
+    const cp2x = p1.x - dx / 3;
+    const cp2y = clampY(p1.y - (tangents[i + 1] * dx) / 3);
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
 
 export default function FinanceDailyBalanceChart({ selectedPeriod = 'november2026', data = null }) {
   const [scaleMode, setScaleMode] = useState('dual'); // 'dual' | 'absolute'
   const [showKasMasjid, setShowKasMasjid] = useState(true);
   const [showJpu, setShowJpu] = useState(true);
+  const [hoveredIdx, setHoveredIdx] = useState(null);
 
   // Line 1: Kas Operasional Masjid (November 2026 - 1 Bulan Penuh)
   // Scale: 0 -> 25jt maps to y: 240 -> 35
@@ -149,17 +185,22 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'november202
 
   const points = dataPoints || (isMultiAccount ? pointsKas : selectedPeriod === 'november2026' ? pointsNovember : selectedPeriod === 'mei2026' ? pointsMei : pointsJuni);
 
-  const pathDKas = `M ${pointsKas[0].x} ${pointsKas[0].y} ` + 
-    pointsKas.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
+  const pathDKas = buildSmoothCurvePath(pointsKas, 240);
   const fillDKas = `${pathDKas} L ${pointsKas[pointsKas.length - 1].x} 240 L ${pointsKas[0].x} 240 Z`;
 
-  const pathDJpu = `M ${pointsJpu[0].x} ${pointsJpu[0].y} ` + 
-    pointsJpu.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
+  const pathDJpu = buildSmoothCurvePath(pointsJpu, 240);
   const fillDJpu = `${pathDJpu} L ${pointsJpu[pointsJpu.length - 1].x} 240 L ${pointsJpu[0].x} 240 Z`;
 
-  // Fallback single line path
-  const pathD = `M ${points[0].x} ${points[0].y} ` + points.slice(1).map(p => `L ${p.x} ${p.y}`).join(' ');
+  // Fallback single smooth curve path
+  const pathD = buildSmoothCurvePath(points, 240);
   const fillD = `${pathD} L ${points[points.length - 1].x} 240 L ${points[0].x} 240 Z`;
+
+  const activeSeries = isMultiAccount ? pointsKas : points;
+  const activePoint = hoveredIdx !== null ? activeSeries[hoveredIdx] : null;
+  const activeJpuPoint = hoveredIdx !== null && isMultiAccount
+    ? pointsJpu.find((p) => p.label === activePoint?.label) ?? pointsJpu[Math.min(hoveredIdx, pointsJpu.length - 1)]
+    : null;
+  const tooltipLeftPct = activePoint ? Math.min(82, Math.max(18, (activePoint.x / 800) * 100)) : 50;
 
   const periodLabel = data?.period || (selectedPeriod === 'november2026' ? 'November 2026 (Kas Masjid · 1 Bulan Penuh)' : selectedPeriod === 'oktober2026' ? 'Oktober 2026 (1 Bulan Penuh)' : selectedPeriod === 'september2026' ? 'September 2026 (1 Bulan Penuh)' : selectedPeriod === 'agustus2026' ? 'Agustus 2026 (1 Bulan Penuh)' : selectedPeriod === 'mei2026' ? 'Mei 2026' : 'Juni 2026');
 
@@ -180,33 +221,41 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'november202
                 type="button"
                 onClick={() => setScaleMode('dual')}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
                   fontSize: '11px',
                   fontWeight: 600,
-                  padding: '3px 9px',
+                  padding: '4px 10px',
                   borderRadius: '12px',
                   border: 'none',
                   background: scaleMode === 'dual' ? '#0c2b1d' : 'transparent',
                   color: scaleMode === 'dual' ? '#fff' : '#64748B',
                   cursor: 'pointer',
+                  transition: 'all 0.2s ease',
                 }}
               >
-                ⚖️ Seimbang
+                <AdminIcon name="scale" size={13} /> Seimbang
               </button>
               <button
                 type="button"
                 onClick={() => setScaleMode('absolute')}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
                   fontSize: '11px',
                   fontWeight: 600,
-                  padding: '3px 9px',
+                  padding: '4px 10px',
                   borderRadius: '12px',
                   border: 'none',
                   background: scaleMode === 'absolute' ? '#0c2b1d' : 'transparent',
                   color: scaleMode === 'absolute' ? '#fff' : '#64748B',
                   cursor: 'pointer',
+                  transition: 'all 0.2s ease',
                 }}
               >
-                📊 Absolut
+                <AdminIcon name="chart" size={13} /> Absolut
               </button>
             </div>
 
@@ -246,15 +295,47 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'november202
         )}
       </div>
       
-      <div className="fin-chart-svg-wrapper">
-        <svg viewBox="0 0 800 280" className="fin-chart-svg" width="100%" height="auto" aria-label="Grafik Saldo Harian">
+      <div className="fin-chart-svg-wrapper" style={{ position: 'relative' }}>
+        {activePoint && (
+          <div
+            className="fin-chart-tooltip"
+            style={{ left: `${tooltipLeftPct}%` }}
+            role="status"
+          >
+            <div className="fin-chart-tooltip-date">{activePoint.label}</div>
+            {(!isMultiAccount || showKasMasjid) && (
+              <div className="fin-chart-tooltip-row">
+                <span className="fin-chart-tooltip-dot" style={{ background: '#e7c87e' }} />
+                <span>Kas Masjid:</span>
+                <strong>{activePoint.value}</strong>
+              </div>
+            )}
+            {isMultiAccount && showJpu && activeJpuPoint && (
+              <div className="fin-chart-tooltip-row">
+                <span className="fin-chart-tooltip-dot" style={{ background: '#38bdf8' }} />
+                <span>JPU:</span>
+                <strong>{activeJpuPoint.value}</strong>
+              </div>
+            )}
+          </div>
+        )}
+        <svg
+          viewBox="0 0 800 280"
+          className="fin-chart-svg"
+          width="100%"
+          height="auto"
+          aria-label="Grafik Saldo Harian"
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
           <defs>
             <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0c2b1d" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="#0c2b1d" stopOpacity="0.22" />
+              <stop offset="70%" stopColor="#0c2b1d" stopOpacity="0.04" />
               <stop offset="100%" stopColor="#0c2b1d" stopOpacity="0.0" />
             </linearGradient>
             <linearGradient id="jpuGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.15" />
+              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.2" />
+              <stop offset="70%" stopColor="#0284c7" stopOpacity="0.03" />
               <stop offset="100%" stopColor="#0284c7" stopOpacity="0.0" />
             </linearGradient>
           </defs>
@@ -506,7 +587,8 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'november202
                   x={item.x}
                   y="265"
                   fontSize="11"
-                  fill="#9aada4"
+                  fill={hoveredIdx === idx ? '#0c2b1d' : '#9aada4'}
+                  fontWeight={hoveredIdx === idx ? '700' : '400'}
                   textAnchor="middle"
                   fontFamily="sans-serif"
                 >
@@ -515,6 +597,53 @@ export default function FinanceDailyBalanceChart({ selectedPeriod = 'november202
               ))}
             </>
           )}
+
+          {/* Crosshair guide line */}
+          {activePoint && (
+            <line
+              x1={activePoint.x}
+              y1="30"
+              x2={activePoint.x}
+              y2="242"
+              stroke="#c9a55a"
+              strokeWidth="1.4"
+              strokeDasharray="4,4"
+              pointerEvents="none"
+            />
+          )}
+
+          {/* Active halo dot */}
+          {activePoint && (!isMultiAccount || showKasMasjid) && (
+            <g pointerEvents="none">
+              <circle cx={activePoint.x} cy={activePoint.y} r="10" fill="rgba(201,165,90,0.22)" />
+              <circle cx={activePoint.x} cy={activePoint.y} r="5.5" fill="#e7c87e" stroke="#0c2b1d" strokeWidth="2.2" />
+            </g>
+          )}
+          {activeJpuPoint && isMultiAccount && showJpu && (
+            <g pointerEvents="none">
+              <circle cx={activeJpuPoint.x} cy={activeJpuPoint.y} r="9" fill="rgba(56,189,248,0.22)" />
+              <circle cx={activeJpuPoint.x} cy={activeJpuPoint.y} r="5" fill="#38bdf8" stroke="#0284c7" strokeWidth="2" />
+            </g>
+          )}
+
+          {/* Invisible hit columns for smooth hover/tap */}
+          {activeSeries.map((pt, idx) => {
+            const prevX = idx === 0 ? 40 : (activeSeries[idx - 1].x + pt.x) / 2;
+            const nextX = idx === activeSeries.length - 1 ? 760 : (pt.x + activeSeries[idx + 1].x) / 2;
+            return (
+              <rect
+                key={`hit-${idx}`}
+                x={prevX}
+                y="24"
+                width={Math.max(12, nextX - prevX)}
+                height="226"
+                fill="transparent"
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onClick={() => setHoveredIdx(hoveredIdx === idx ? null : idx)}
+              />
+            );
+          })}
         </svg>
       </div>
     </div>

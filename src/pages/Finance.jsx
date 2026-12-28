@@ -79,7 +79,7 @@ export default function Finance() {
         {/* ── Prototype Warning Banner ──────────────────────────────────── */}
         <div style={{ background: '#FFF3CD', border: '1px solid #FFEEBA', borderRadius: '12px', padding: '14px 20px', color: '#856404', fontSize: '13.5px', fontWeight: 600, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }} role="status">
           <span style={{ fontSize: '18px' }} aria-hidden="true">⚠️</span>
-          <span>Data kerja/prototype — disahkan DKM untuk periode aktif.</span>
+          <span>Buku kas periode aktif mengacu pada laporan yang disahkan DKM. Untuk mencatat transaksi baru, klik &quot;+ Tambah transaksi&quot; atau gunakan panel Catat Keuangan Manual / Upload Excel di bawah.</span>
         </div>
 
         {/* ── Top Module Banner ────────────────────────────────────────── */}

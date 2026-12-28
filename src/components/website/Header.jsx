@@ -9,6 +9,7 @@ import '../../styles/liveKajian.css';
 const defaultNavItems = [
   { label: 'Beranda', href: '/', iconKey: 'home', desc: 'Halaman Utama Portal' },
   { label: "Al-Qur'an", href: '/quran', iconKey: 'quran', desc: "Baca Al-Qur'an & Terjemah" },
+  { label: 'Kiblat', href: '/kiblat', iconKey: 'kiblat', desc: 'Kompas & Arah Kiblat Akurat' },
   { label: 'Program', href: '/program', iconKey: 'program', desc: 'Kajian & Kegiatan Umat' },
   { label: 'Agenda', href: '/agenda', iconKey: 'agenda', desc: 'Jadwal Acara & Sholat' },
   { label: 'TPQ', href: '/tpq', iconKey: 'tpq', desc: "Pendidikan Al-Qur'an Santri" },
@@ -46,6 +47,14 @@ function NavIcon({ name }) {
           <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" fill="currentColor" fillOpacity="0.12" />
           <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" fill="currentColor" fillOpacity="0.12" />
           <path d="M5.5 9h3M5.5 12.5h3M15.5 9h3M15.5 12.5h3" />
+        </svg>
+      );
+    case 'kiblat':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="9.2" fill="currentColor" fillOpacity="0.12" />
+          <polygon points="16.2 7.8 13.8 13.8 7.8 16.2 10.2 10.2 16.2 7.8" fill="currentColor" fillOpacity="0.22" />
+          <circle cx="12" cy="12" r="1" fill="currentColor" />
         </svg>
       );
     case 'program':

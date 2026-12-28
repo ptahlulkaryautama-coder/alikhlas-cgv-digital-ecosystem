@@ -186,6 +186,8 @@ export default function SettingsAdmin() {
     setTimeout(() => setSavedSuccess(false), 3000);
   };
 
+  const [activeTab, setActiveTab] = useState('access');
+
   const integrationLabel = integrationHealth.status === 'loading'
     ? 'Memeriksa sesi server…'
     : integrationHealth.status === 'ready'
@@ -218,37 +220,69 @@ export default function SettingsAdmin() {
         <div className="db-top-banner">
           <div className="db-banner-icon">⚙️</div>
           <div className="db-banner-content">
-            <div className="db-banner-title">Pengaturan Tampilan &amp; Diagnostik Sistem</div>
-            <div className="db-banner-sub">Masjid Al Ikhlas Cipta Greenville · DKM Al Ikhlas CGV</div>
+            <div className="db-banner-title">Pengaturan Akses, Rilis &amp; Tampilan</div>
+            <div className="db-banner-sub">Masjid Al Ikhlas Cipta Greenville · Portal Pengurus DKM</div>
           </div>
         </div>
 
         {/* ── Page Header ────────────────────────────────────────────── */}
         <div className="db-pg-header settings-page-header">
           <div>
-            <div className="db-pg-eyebrow">Kustomisasi Dashboard</div>
+            <div className="db-pg-eyebrow">Administrasi Portal DKM</div>
             <h1 className="db-pg-title">
-              Pengaturan Tampilan<br />
-              <em>&amp; Aksesibilitas</em>
+              Pengaturan Portal<br />
+              <em>&amp; Akses Pengurus</em>
             </h1>
             <p className="db-pg-desc">
-              Sesuaikan palet warna, tipografi, ukuran font, &amp; kepadatan tata letak panel DKM
+              Kelola akun admin, izin publikasi, pusat rilis website, serta tampilan dashboard.
             </p>
           </div>
 
-          <div className="settings-actions">
-            <button className="fin-btn" onClick={handleReset}>
-              🔄 Reset Default
-            </button>
-            <button 
-              className="fin-btn" 
-              onClick={handleSave}
-              data-variant="primary"
-            >
-              💾 Terapkan Pengaturan
-            </button>
-          </div>
+          {activeTab === 'appearance' && (
+            <div className="settings-actions">
+              <button className="fin-btn" onClick={handleReset}>
+                🔄 Reset Default
+              </button>
+              <button 
+                className="fin-btn" 
+                onClick={handleSave}
+                data-variant="primary"
+              >
+                💾 Terapkan Pengaturan
+              </button>
+            </div>
+          )}
         </div>
+
+        <nav className="settings-tab-bar" role="tablist" aria-label="Kategori pengaturan">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'access'}
+            className={`settings-tab-btn${activeTab === 'access' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('access')}
+          >
+            Admin, Izin &amp; Rilis
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'appearance'}
+            className={`settings-tab-btn${activeTab === 'appearance' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('appearance')}
+          >
+            Tampilan &amp; Panduan
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'diagnostics'}
+            className={`settings-tab-btn${activeTab === 'diagnostics' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('diagnostics')}
+          >
+            Diagnostik Sistem (Dev)
+          </button>
+        </nav>
 
         {savedSuccess && (
           <div className="settings-save-notice" role="status">
@@ -256,188 +290,203 @@ export default function SettingsAdmin() {
           </div>
         )}
 
-        {/* ── Theme Palette Swatches ───────────────────────────────────── */}
-        <div className="db-sec-eyebrow">1. Tema Warna Dashboard</div>
-        <div className="db-grid-3 settings-theme-grid">
-          {Object.entries(THEMES).map(([key, theme]) => {
-            const isSelected = settings.theme === key;
-            return (
-              <div
-                key={key}
-                onClick={() => setSettings({ ...settings, theme: key })}
-                className={`settings-theme-card${isSelected ? ' is-selected' : ''}`}
-                style={{ '--settings-theme-card': theme.bgCard, '--settings-theme-accent': theme.forestMid }}
-              >
-                {isSelected && (
-                  <span className="settings-theme-active">
-                    Aktif
-                  </span>
-                )}
-                <div className="settings-theme-name">
-                  {theme.name}
+        {activeTab === 'diagnostics' && (
+          <>
+            {/* ── System Info & Diagnostics ────────────────────────────────── */}
+            <div className="db-sec-eyebrow">Informasi &amp; Status Sistem</div>
+            <div className="db-card settings-system-card">
+              <div className="settings-info-list">
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Autentikasi portal</span>
+                  <span className="settings-info-value">Supabase Auth (server-side role)</span>
                 </div>
-                <div className="settings-swatch-row">
-                  <div className="settings-swatch" style={{ background: theme.forest }} title="Forest Base" />
-                  <div className="settings-swatch" style={{ background: theme.forestMid }} title="Forest Mid" />
-                  <div className="settings-swatch" style={{ background: theme.gold }} title="Gold Accent" />
-                  <div className="settings-swatch is-background" style={{ background: theme.bg }} title="Background" />
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Server session</span>
+                  <span className="fin-pill">{sessionLabel}</span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Role</span>
+                  <span className="settings-info-value">{integrationHealth.role ?? '—'}</span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Status Integrasi Data</span>
+                  <span className="fin-pill">{integrationLabel}</span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Mode aman penulisan</span>
+                  <span className="settings-info-value is-warning">{safeModeLabel}</span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Lingkungan uji lama</span>
+                  <span className="settings-info-value">
+                    {testEnvironmentLabel}
+                  </span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Mode Lingkungan</span>
+                  <span className="settings-info-value">
+                    {integrationHealth.environment ?? 'local'}
+                  </span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Peta integrasi</span>
+                  <span className="settings-info-value">Status Web · Dashboard · TPQ</span>
+                </div>
+
+                <div className="settings-info-row">
+                  <span className="settings-info-label">Gate production</span>
+                  <span className="settings-info-value">Validasi otomatis sebelum rilis publik</span>
+                </div>
+
+                <div className="settings-info-row is-last">
+                  <span className="settings-info-label">Versi Sistem Dashboard</span>
+                  <span className="settings-info-value">v2.5.0 (Supabase Integration Control)</span>
                 </div>
               </div>
-            );
-          })}
-        </div>
-
-        {/* ── Typography & Layout Options ───────────────────────────────── */}
-        <div className="db-sec-eyebrow">2. Tipografi &amp; Kepadatan Layout</div>
-        <div className="db-card settings-form-card">
-          <div className="settings-form-grid settings-form-grid-2">
-            <div className="settings-field">
-              <label className="settings-label">
-                Font Body (Teks Umum)
-              </label>
-              <select
-                value={settings.fontBody}
-                onChange={(e) => setSettings({ ...settings, fontBody: e.target.value })}
-                className="settings-select"
-              >
-                <option value="'DM Sans', 'Inter', system-ui, sans-serif">DM Sans (Default Modern)</option>
-                <option value="'Inter', system-ui, sans-serif">Inter (Bersih &amp; Geometris)</option>
-                <option value="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">System UI Standard</option>
-              </select>
             </div>
 
-            <div className="settings-field">
-              <label className="settings-label">
-                Font Heading (Judul Halaman &amp; Angka)
-              </label>
-              <select
-                value={settings.fontHeading}
-                onChange={(e) => setSettings({ ...settings, fontHeading: e.target.value })}
-                className="settings-select"
-              >
-                <option value="'DM Serif Display', Georgia, serif">DM Serif Display (Klasik &amp; Elegan)</option>
-                <option value="Georgia, serif">Georgia Editorial</option>
-                <option value="'DM Sans', sans-serif">DM Sans Bold (Seragam dengan Body)</option>
-              </select>
-            </div>
-          </div>
+            <IntegrationReadinessPanel />
+            <ProductionReadinessGate />
+          </>
+        )}
 
-          <div className="settings-form-grid settings-form-grid-3">
-            <div className="settings-field">
-              <label className="settings-label">
-                Ukuran Teks Utama
-              </label>
-              <select
-                value={settings.fontSize}
-                onChange={(e) => setSettings({ ...settings, fontSize: e.target.value })}
-                className="settings-select"
-              >
-                <option value="13px">Kecil (13px)</option>
-                <option value="14px">Sedang (14px - Default)</option>
-                <option value="15px">Besar (15px)</option>
-              </select>
-            </div>
-
-            <div className="settings-field">
-              <label className="settings-label">
-                Kelengkungan Sudut (Radius)
-              </label>
-              <select
-                value={settings.radius}
-                onChange={(e) => setSettings({ ...settings, radius: e.target.value })}
-                className="settings-select"
-              >
-                <option value="sharp">Tajam (4px - Corporate)</option>
-                <option value="normal">Standar (10px - Presisi)</option>
-                <option value="round">Membulat (16px - Soft)</option>
-              </select>
+        {activeTab === 'appearance' && (
+          <>
+            {/* ── Theme Palette Swatches ───────────────────────────────────── */}
+            <div className="db-sec-eyebrow">1. Tema Warna Dashboard</div>
+            <div className="db-grid-3 settings-theme-grid">
+              {Object.entries(THEMES).map(([key, theme]) => {
+                const isSelected = settings.theme === key;
+                return (
+                  <div
+                    key={key}
+                    onClick={() => setSettings({ ...settings, theme: key })}
+                    className={`settings-theme-card${isSelected ? ' is-selected' : ''}`}
+                    style={{ '--settings-theme-card': theme.bgCard, '--settings-theme-accent': theme.forestMid }}
+                  >
+                    {isSelected && (
+                      <span className="settings-theme-active">
+                        Aktif
+                      </span>
+                    )}
+                    <div className="settings-theme-name">
+                      {theme.name}
+                    </div>
+                    <div className="settings-swatch-row">
+                      <div className="settings-swatch" style={{ background: theme.forest }} title="Forest Base" />
+                      <div className="settings-swatch" style={{ background: theme.forestMid }} title="Forest Mid" />
+                      <div className="settings-swatch" style={{ background: theme.gold }} title="Gold Accent" />
+                      <div className="settings-swatch is-background" style={{ background: theme.bg }} title="Background" />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="settings-field">
-              <label className="settings-label">
-                Lebar Sidebar Navigasi
-              </label>
-              <select
-                value={settings.sidebarWidth}
-                onChange={(e) => setSettings({ ...settings, sidebarWidth: e.target.value })}
-                className="settings-select"
-              >
-                <option value="240px">Ringkas (240px)</option>
-                <option value="252px">Standar (252px)</option>
-                <option value="280px">Lebar (280px)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+            {/* ── Typography & Layout Options ───────────────────────────────── */}
+            <div className="db-sec-eyebrow">2. Tipografi &amp; Kepadatan Layout</div>
+            <div className="db-card settings-form-card">
+              <div className="settings-form-grid settings-form-grid-2">
+                <div className="settings-field">
+                  <label className="settings-label">
+                    Font Body (Teks Umum)
+                  </label>
+                  <select
+                    value={settings.fontBody}
+                    onChange={(e) => setSettings({ ...settings, fontBody: e.target.value })}
+                    className="settings-select"
+                  >
+                    <option value="'DM Sans', 'Inter', system-ui, sans-serif">DM Sans (Default Modern)</option>
+                    <option value="'Inter', system-ui, sans-serif">Inter (Bersih &amp; Geometris)</option>
+                    <option value="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">System UI Standard</option>
+                  </select>
+                </div>
 
-        {/* ── System Info & Diagnostics ────────────────────────────────── */}
-        <div className="db-sec-eyebrow">3. Informasi &amp; Status Sistem</div>
-        <div className="db-card settings-system-card">
-          <div className="settings-info-list">
-            <div className="settings-info-row">
-              <span className="settings-info-label">Prototype navigation gate</span>
-              <span className="settings-info-value">Terpisah dari autentikasi server</span>
+                <div className="settings-field">
+                  <label className="settings-label">
+                    Font Heading (Judul Halaman &amp; Angka)
+                  </label>
+                  <select
+                    value={settings.fontHeading}
+                    onChange={(e) => setSettings({ ...settings, fontHeading: e.target.value })}
+                    className="settings-select"
+                  >
+                    <option value="'DM Serif Display', Georgia, serif">DM Serif Display (Klasik &amp; Elegan)</option>
+                    <option value="Georgia, serif">Georgia Editorial</option>
+                    <option value="'DM Sans', sans-serif">DM Sans Bold (Seragam dengan Body)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="settings-form-grid settings-form-grid-3">
+                <div className="settings-field">
+                  <label className="settings-label">
+                    Ukuran Teks Utama
+                  </label>
+                  <select
+                    value={settings.fontSize}
+                    onChange={(e) => setSettings({ ...settings, fontSize: e.target.value })}
+                    className="settings-select"
+                  >
+                    <option value="13px">Kecil (13px)</option>
+                    <option value="14px">Sedang (14px - Default)</option>
+                    <option value="15px">Besar (15px)</option>
+                  </select>
+                </div>
+
+                <div className="settings-field">
+                  <label className="settings-label">
+                    Kelengkungan Sudut (Radius)
+                  </label>
+                  <select
+                    value={settings.radius}
+                    onChange={(e) => setSettings({ ...settings, radius: e.target.value })}
+                    className="settings-select"
+                  >
+                    <option value="sharp">Tajam (4px - Corporate)</option>
+                    <option value="normal">Standar (10px - Presisi)</option>
+                    <option value="round">Membulat (16px - Soft)</option>
+                  </select>
+                </div>
+
+                <div className="settings-field">
+                  <label className="settings-label">
+                    Lebar Sidebar Navigasi
+                  </label>
+                  <select
+                    value={settings.sidebarWidth}
+                    onChange={(e) => setSettings({ ...settings, sidebarWidth: e.target.value })}
+                    className="settings-select"
+                  >
+                    <option value="240px">Ringkas (240px)</option>
+                    <option value="252px">Standar (252px)</option>
+                    <option value="280px">Lebar (280px)</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
-            <div className="settings-info-row">
-              <span className="settings-info-label">Server session</span>
-              <span className="fin-pill">{sessionLabel}</span>
-            </div>
+            <OperatorWorkflowGuide />
+          </>
+        )}
 
-            <div className="settings-info-row">
-              <span className="settings-info-label">Role</span>
-              <span className="settings-info-value">{integrationHealth.role ?? '—'}</span>
-            </div>
+        {activeTab === 'diagnostics' && <ProjectCompletionPhasesPanel />}
 
-            <div className="settings-info-row">
-              <span className="settings-info-label">Status Integrasi Data</span>
-              <span className="fin-pill">{integrationLabel}</span>
-            </div>
-
-            <div className="settings-info-row">
-              <span className="settings-info-label">Mode aman penulisan</span>
-              <span className="settings-info-value is-warning">{safeModeLabel}</span>
-            </div>
-
-            <div className="settings-info-row">
-              <span className="settings-info-label">Lingkungan uji lama</span>
-              <span className="settings-info-value">
-                {testEnvironmentLabel}
-              </span>
-            </div>
-
-            <div className="settings-info-row">
-              <span className="settings-info-label">Mode Lingkungan</span>
-              <span className="settings-info-value">
-                {integrationHealth.environment ?? 'local'}
-              </span>
-            </div>
-
-            <div className="settings-info-row">
-              <span className="settings-info-label">Peta integrasi</span>
-              <span className="settings-info-value">Gunakan panel di bawah untuk status Web · Dashboard · TPQ</span>
-            </div>
-
-            <div className="settings-info-row">
-              <span className="settings-info-label">Gate production</span>
-              <span className="settings-info-value">Validasi otomatis sebelum rilis publik</span>
-            </div>
-
-            <div className="settings-info-row is-last">
-              <span className="settings-info-label">Versi Sistem Dashboard</span>
-              <span className="settings-info-value">v2.5.0 (Supabase Integration Control)</span>
-            </div>
-          </div>
-        </div>
-
-        <IntegrationReadinessPanel />
-        <ProductionReadinessGate />
-        <OperatorWorkflowGuide />
-        <ProjectCompletionPhasesPanel />
-        <OperationalRoleAdminPanel />
-        <FinancePermissionAdminPanel />
-        <ContentPermissionAdminPanel />
-        <ContentProductionReleasePanel />
+        {activeTab === 'access' && (
+          <>
+            <OperationalRoleAdminPanel />
+            <FinancePermissionAdminPanel />
+            <ContentPermissionAdminPanel />
+            <ContentProductionReleasePanel />
+          </>
+        )}
 
         {/* ── Context Navigation / Quick Links ─────────────────────────── */}
         <div className="db-sec-eyebrow">Tautan Cepat</div>
@@ -480,7 +529,7 @@ export default function SettingsAdmin() {
       {/* ── Page Footer ──────────────────────────────────────────────── */}
       <div className="db-pg-footer">
         <div className="db-pg-footer-id">
-          <strong>DKM Masjid Al Ikhlas Cipta Greenville</strong> · Pengaturan · Prototype v1
+          <strong>DKM Masjid Al Ikhlas Cipta Greenville</strong> · Pengaturan · Portal Pengurus DKM
         </div>
         <div className="db-pg-footer-quote">
           "Sesungguhnya Allah menyukai apabila salah seorang dari kamu melakukan suatu pekerjaan, dia melakukannya secara itqan (rapi &amp; sempurna)." — HR. Thabrani

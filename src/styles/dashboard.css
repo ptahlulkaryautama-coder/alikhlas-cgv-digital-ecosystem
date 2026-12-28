@@ -150,10 +150,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ── SIDEBAR ──────────────────────────────────────────────────────────── */
 .db-sidebar {
   position: fixed;
-  top: 28px; /* below proto banner */
+  top: 0;
   left: 0;
   width: var(--db-sidebar-w);
-  height: calc(100vh - 28px);
+  height: 100vh;
   background: var(--color-forest);
   background-image: radial-gradient(
     ellipse 120% 60% at 50% -10%,

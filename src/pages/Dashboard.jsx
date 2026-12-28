@@ -14,6 +14,7 @@
  */
 
 import AgendaOverview from '../components/dashboard/AgendaOverview.jsx';
+import AdminIcon from '../components/dashboard/AdminIcons.jsx';
 import DashboardLayout from '../components/dashboard/DashboardLayout.jsx';
 import FinanceOverview from '../components/dashboard/FinanceOverview.jsx';
 import KpiCards from '../components/dashboard/KpiCards.jsx';
@@ -40,7 +41,7 @@ export default function Dashboard() {
       <div className="db-page-container">
         {/* ── Top Module Banner ────────────────────────────────────────── */}
         <div className="db-top-banner">
-          <div className="db-banner-icon">🕌</div>
+          <div className="db-banner-icon"><AdminIcon name="mosque" size={24} /></div>
           <div className="db-banner-content">
             <div className="db-banner-title">Pusat Kendali DKM Masjid Al Ikhlas</div>
             <div className="db-banner-sub">Sistem Informasi Digital &amp; Manajemen Ekosistem Masjid · Cipta Greenville</div>
@@ -63,9 +64,9 @@ export default function Dashboard() {
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <span 
               className="db-chip o" 
-              style={{ fontSize: '11px', fontWeight: 700, padding: '4px 12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}
+              style={{ fontSize: '11px', fontWeight: 700, padding: '4px 12px', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
             >
-              🔒 Read-only
+              <AdminIcon name="lock" size={12} /> Read-only
             </span>
             <div className="db-pg-period">
               <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
@@ -94,7 +95,8 @@ export default function Dashboard() {
         <div className="db-quick-link-grid" style={{ marginBottom: '28px' }}>
           {[
             { 
-              icon: '💵', 
+              iconName: 'keuangan', 
+              iconColor: '#0f6130',
               bg: 'var(--db-up-bg)', 
               name: 'Keuangan', 
               desc: 'Buku kas keuangan, ringkasan kas masuk/keluar, & saldo BSI.', 
@@ -102,7 +104,8 @@ export default function Dashboard() {
               href: '/app/keuangan' 
             },
             { 
-              icon: '📂', 
+              iconName: 'laporan', 
+              iconColor: '#1d4ed8',
               bg: 'var(--db-info-bg)', 
               name: 'Laporan & Arsip', 
               desc: 'Dokumen transparansi bulanan, LPJ kegiatan, & SK pengurus.', 
@@ -110,7 +113,8 @@ export default function Dashboard() {
               href: '/app/laporan' 
             },
             { 
-              icon: '📋', 
+              iconName: 'program', 
+              iconColor: '#b45309',
               bg: 'var(--db-warn-bg)', 
               name: 'Program & Kegiatan', 
               desc: 'Jadwal pengajian rutin, 4 pilar dakwah, & pemateri ustaz.', 
@@ -118,7 +122,8 @@ export default function Dashboard() {
               href: '/app/program' 
             },
             { 
-              icon: '📅', 
+              iconName: 'agenda', 
+              iconColor: '#0f766e',
               bg: 'var(--db-teal-bg)', 
               name: 'Agenda & Kalender', 
               desc: 'Jadwal gotong royong perumahan, rapat DKM, & hari besar Islam.', 
@@ -126,7 +131,8 @@ export default function Dashboard() {
               href: '/app/agenda' 
             },
             { 
-              icon: '📰', 
+              iconName: 'kabar', 
+              iconColor: '#334155',
               bg: 'var(--db-bg-inset)', 
               name: 'Kabar Masjid', 
               desc: 'Manajemen artikel berita warga, dokumentasi, & warta jamaah.', 
@@ -134,7 +140,8 @@ export default function Dashboard() {
               href: '/app/kabar' 
             },
             { 
-              icon: '💝', 
+              iconName: 'donasi', 
+              iconColor: '#be123c',
               bg: 'var(--db-down-bg)', 
               name: 'Donasi & Infaq', 
               desc: 'Monitoring infaq bulanan, QRIS BSI resmi, & konfirmasi WA.', 
@@ -149,8 +156,8 @@ export default function Dashboard() {
               style={{ textDecoration: 'none', position: 'relative' }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%', marginBottom: '8px' }}>
-                <div className="card-icon-wrapper" style={{ background: mod.bg }}>
-                  {mod.icon}
+                <div className="card-icon-wrapper" style={{ background: mod.bg, color: mod.iconColor }}>
+                  <AdminIcon name={mod.iconName} size={20} />
                 </div>
                 <span className="db-chip" style={{ fontSize: '9px', padding: '2px 6px', fontWeight: 600 }}>
                   {mod.status}

@@ -1,7 +1,7 @@
 import Container from '../common/Container.jsx';
 
 export default function TransparencyHero({ isLoading, summary }) {
-  const period = summary?.periodRange ? `${summary.period} (${summary.periodRange})` : (summary?.period ?? 'November 2026');
+  const period = summary?.periodRange ?? summary?.period ?? '1–30 November 2026';
   const updatedAt = summary?.updatedAt ?? '30 November 2026';
   const status = summary?.status ?? 'Terverifikasi';
   const endingBalance = summary?.endingBalance ?? 'Rp 9.409.860';
@@ -41,21 +41,22 @@ export default function TransparencyHero({ isLoading, summary }) {
         </div>
         <aside className="transparency-hero-card" aria-label="Status saldo laporan">
           <div className="hero-card-header">
-            <span className="transparency-card-label">TOTAL LIKUIDITAS AMANAH</span>
+            <span className="transparency-card-label">SALDO AKHIR KAS MASJID</span>
             <span className="transparency-card-badge" style={{ background: status === 'Terverifikasi' ? 'rgba(15, 97, 48, 0.25)' : 'rgba(201, 165, 90, 0.15)', color: status === 'Terverifikasi' ? '#5cdb8c' : '#c9a55a', border: status === 'Terverifikasi' ? '1px solid rgba(92, 219, 140, 0.4)' : '1px solid rgba(201, 165, 90, 0.3)', fontWeight: 700 }}>
               {isLoading ? 'Memuat...' : `✓ ${status} DKM`}
             </span>
           </div>
-          <strong className="transparency-card-value">{isLoading ? 'Memuat...' : totalLikuiditas}</strong>
+          <strong className="transparency-card-value">{isLoading ? 'Memuat...' : endingBalance}</strong>
           <div style={{ display: 'flex', gap: '8px', marginTop: '4px', marginBottom: '14px', fontSize: '12px', flexWrap: 'wrap' }}>
-            <span style={{ color: '#F3E3B6', background: 'rgba(201,165,90,0.15)', padding: '2px 8px', borderRadius: '4px' }}>
-              Kas Masjid: <strong>{endingBalance}</strong>
-            </span>
             <span style={{ color: '#67e8f9', background: 'rgba(6,182,212,0.15)', padding: '2px 8px', borderRadius: '4px' }}>
-              {jpuPending ? 'Dana JPU (31 Okt)' : 'Dana JPU'}: <strong>{jpuEnding}</strong>
+              {jpuPending ? 'Dana Sosial JPU (Terpisah, 31 Okt)' : 'Dana Sosial JPU (Terpisah)'}: <strong>{jpuEnding}</strong>
             </span>
           </div>
           <div className="hero-card-meta-list">
+            <div className="hero-card-meta-item">
+              <span>Gabungan (Kas + JPU):</span>
+              <strong>{totalLikuiditas}</strong>
+            </div>
             <div className="hero-card-meta-item">
               <span>Periode Buku Kas:</span>
               <strong>{period}</strong>

@@ -20,15 +20,9 @@ export default function DashboardLayout({ children, title, subtitle, activeId, p
   return (
     <>
       <a className="db-skip-link" href="#dashboard-main-content">Lewati ke konten utama</a>
-      {/* ── Prototype warning banner ─────────────────────────────────── */}
-      <div className="db-proto-banner" role="alert" aria-live="polite">
-        <span className="db-proto-dot" aria-hidden="true" />
-        Prototype Internal — belum untuk produksi
-        <span className="db-proto-dot" aria-hidden="true" />
-      </div>
 
       {/* ── Dashboard root ────────────────────────────────────────────── */}
-      <div className="dashboard-root has-proto-banner">
+      <div className="dashboard-root">
         {/* Mobile overlay */}
         {mobileOpen && (
           <button

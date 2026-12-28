@@ -18,6 +18,7 @@ export default function Footer() {
         <div className="footer-links">
           <div>
             <strong>Navigasi Utama</strong>
+            <Link to="/kiblat">Arah Kiblat</Link>
             <Link to="/program">Program Kajian</Link>
             <Link to="/agenda">Agenda Masjid</Link>
             <Link to="/kabar">Kabar Masjid</Link>
