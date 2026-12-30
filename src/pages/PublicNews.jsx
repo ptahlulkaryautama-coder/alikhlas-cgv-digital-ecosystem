@@ -23,11 +23,29 @@ const CAT_COLORS = {
   Qurban:   { bg: '#FFF0E8', text: '#A63D1A' },
 };
 
+const INDO_MONTHS = {
+  Januari: 0, Februari: 1, Maret: 2, April: 3, Mei: 4, Juni: 5,
+  Juli: 6, Agustus: 7, September: 8, Oktober: 9, November: 10, Desember: 11,
+};
+
+function parseArticleDate(article) {
+  if (article?.publishedAt) {
+    const ts = Date.parse(article.publishedAt);
+    if (!Number.isNaN(ts)) return ts;
+  }
+  const parts = String(article?.date || '').trim().split(/\s+/);
+  if (parts.length === 3 && INDO_MONTHS[parts[1]] !== undefined) {
+    return new Date(parseInt(parts[2], 10), INDO_MONTHS[parts[1]], parseInt(parts[0], 10)).getTime();
+  }
+  const parsed = Date.parse(article?.date || '');
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 export default function PublicNews() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('Semua');
   const { articles } = usePublicArticles();
-  const publicArticles = useMemo(() => [...articles].sort((a,b)=>new Date(b.date)-new Date(a.date)),[articles]);
+  const publicArticles = useMemo(() => [...articles].sort((a, b) => parseArticleDate(b) - parseArticleDate(a)), [articles]);
 
   const filteredArticles = useMemo(() => {
     if (activeCategory === 'Semua') return publicArticles;

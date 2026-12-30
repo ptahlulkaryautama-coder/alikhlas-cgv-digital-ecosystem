@@ -34,6 +34,7 @@ const TPQPengampu = lazy(() => import('./pages/TPQPengampu.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 import { useEffect } from 'react';
+import AppErrorBoundary from './components/common/AppErrorBoundary.jsx';
 import PageLoader from './components/common/PageLoader.jsx';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt.jsx';
 import MobileBottomNav from './components/common/MobileBottomNav.jsx';
@@ -51,6 +52,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <SeoManager />
+      <AppErrorBoundary>
       <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* ── Public routes ── */}
@@ -180,6 +182,7 @@ export default function App() {
       <Route path="*" element={<NotFound />} />
     </Routes>
   </Suspense>
+  </AppErrorBoundary>
   <PWAInstallPrompt />
   <MobileBottomNav />
 </>

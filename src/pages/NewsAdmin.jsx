@@ -209,9 +209,9 @@ export default function NewsAdmin() {
             <span style={{ flex: '1 1 280px', lineHeight: 1.5 }}>{workflowNotice}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <a
-                href="/app/pengaturan"
+                href="/app/pengaturan#production-release-title"
                 className="fin-btn fin-btn-primary"
-                style={{ textDecoration: 'none', fontSize: '12px', padding: '6px 12px' }}
+                style={{ textDecoration: 'none', color: '#ffffff', fontSize: '12px', padding: '6px 12px' }}
               >
                 Buka Pusat Rilis Website →
               </a>

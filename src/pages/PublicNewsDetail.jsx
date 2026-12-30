@@ -104,10 +104,10 @@ function parseArticleBlocks(rawBody) {
       continue;
     }
 
-    if (line.startsWith('## ')) {
+    if (/^#{1,3}\s+/.test(line)) {
       flushParagraph();
       flushList();
-      blocks.push({ type: 'heading', text: line.slice(3).trim() });
+      blocks.push({ type: 'heading', text: line.replace(/^#{1,3}\s+/, '').trim() });
       continue;
     }
 
@@ -158,7 +158,7 @@ function parseArticleBlocks(rawBody) {
 
 export default function PublicNewsDetail() {
   const { slug } = useParams();
-  const { articles: publicArticles } = usePublicArticles();
+  const { articles: publicArticles, isLoading } = usePublicArticles();
   const [lightboxImg, setLightboxImg] = useState(null);
 
   const article = useMemo(() => {
@@ -194,7 +194,7 @@ export default function PublicNewsDetail() {
     }
 
     return list.slice(0, 3);
-  }, [article]);
+  }, [article, publicArticles]);
 
   const galleryImages = useMemo(() => {
     if (!article?.galleryImages) return [];
@@ -254,6 +254,32 @@ export default function PublicNewsDetail() {
     };
   }, [article]);
 
+  // Format structured blocks (headings, greetings, lists, paragraphs) from body text
+  // MUST run before any early return to preserve React hook order.
+  const articleBlocks = useMemo(() => {
+    return parseArticleBlocks(article?.body || '');
+  }, [article]);
+
+  // ── Loading state while fetching remote Supabase article ─────────────────────
+  if (!article && isLoading) {
+    return (
+      <div className="home-page">
+        <Header />
+        <main>
+          <section className="page-hero">
+            <Container>
+              <div className="page-hero-content news-notfound-content">
+                <h1>Memuat Artikel…</h1>
+                <p>Sedang mengambil isi artikel terbaru dari server Masjid Al Ikhlas CGV.</p>
+              </div>
+            </Container>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   // ── Not-found state ──────────────────────────────────────────────────────────
   if (!article) {
     return (
@@ -279,11 +305,6 @@ export default function PublicNewsDetail() {
   }
 
   const catStyle = CAT_COLORS[article.category];
-
-  // Format structured blocks (headings, greetings, lists, paragraphs) from body text
-  const articleBlocks = useMemo(() => {
-    return parseArticleBlocks(article?.body || '');
-  }, [article]);
 
   return (
     <div className="home-page">

@@ -33,6 +33,7 @@ export default function ArticleWorkflowActions({ article, onEdit, onCloneToDraft
   return <div className="article-workflow-actions">
     {capability.can_write&&['Draft','Ditolak'].includes(article.status)&&<button className="fin-btn" onClick={onEdit}>Edit Draft</button>}
     {capability.can_write&&['Draft','Ditolak','Dalam peninjauan'].includes(article.status)&&<button className="fin-btn fin-btn-primary" disabled={!capability.writes_enabled||!capability.test_mode_enabled||busy} onClick={()=>act('approve')}>Publikasikan</button>}
+    {article.environment==='test'&&article.status==='Siap publik'&&<a href="/app/pengaturan#production-release-title" className="fin-btn fin-btn-primary" style={{ textDecoration: 'none', color: '#ffffff' }}>Lanjut Rilis ke Website →</a>}
     {capability.can_write&&article.status!=='Arsip'&&<button className="fin-btn article-danger-button" disabled={!capability.writes_enabled||!capability.test_mode_enabled||busy} onClick={()=>act('archive')}>Arsipkan</button>}
     {capability.can_write&&article.status==='Arsip'&&<button className="fin-btn" disabled={!capability.writes_enabled||!capability.test_mode_enabled||busy} onClick={()=>act('restore')}>Pulihkan ke Draft</button>}
     {message&&<p role="status">{message}</p>}
