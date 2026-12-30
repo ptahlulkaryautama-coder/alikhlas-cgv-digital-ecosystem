@@ -32,6 +32,7 @@ export default function NewsAdmin() {
   const [editorArticle, setEditorArticle] = useState(undefined);
   const [editorInitialDraft, setEditorInitialDraft] = useState(null);
   const [editorInitialCategory, setEditorInitialCategory] = useState('Kegiatan');
+  const [workflowNotice, setWorkflowNotice] = useState('');
   const { articles: newsArticles, source, error: sourceError, retry } = useArticlesAdmin();
   const sourceStatus = { label: source === 'supabase' ? 'Supabase terhubung' : 'Repository lokal' };
 
@@ -187,6 +188,54 @@ export default function NewsAdmin() {
 
         {/* ── Articles Table with Filters ──────────────────────────────── */}
         <div className="db-sec-eyebrow" style={{ marginTop: '28px' }}>Ruang Editorial</div>
+        {workflowNotice && (
+          <div
+            role="status"
+            style={{
+              background: '#e8f5ee',
+              border: '1px solid rgba(15, 97, 48, 0.25)',
+              borderRadius: '12px',
+              padding: '12px 16px',
+              marginBottom: '16px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+              fontSize: '13px',
+              color: '#0c2b1d',
+            }}
+          >
+            <span style={{ flex: '1 1 280px', lineHeight: 1.5 }}>{workflowNotice}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <a
+                href="/app/pengaturan"
+                className="fin-btn fin-btn-primary"
+                style={{ textDecoration: 'none', fontSize: '12px', padding: '6px 12px' }}
+              >
+                Buka Pusat Rilis Website →
+              </a>
+              <button
+                type="button"
+                onClick={() => setWorkflowNotice('')}
+                aria-label="Tutup pemberitahuan"
+                style={{
+                  background: 'none',
+                  border: '1px solid rgba(12, 43, 29, 0.2)',
+                  borderRadius: '8px',
+                  color: '#0c2b1d',
+                  width: '30px',
+                  height: '30px',
+                  cursor: 'pointer',
+                  fontSize: '15px',
+                  lineHeight: 1,
+                }}
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
         <NewsTable articles={newsArticles} onReviewArticle={setSelectedArticle} />
 
         {/* ── Context Navigation / Quick Links ─────────────────────────── */}
@@ -234,7 +283,10 @@ export default function NewsAdmin() {
           initialDraft={editorInitialDraft}
           initialCategory={editorInitialCategory}
           onClose={() => { setEditorArticle(undefined); setEditorInitialDraft(null); }}
-          onSaved={retry}
+          onSaved={async () => {
+            setWorkflowNotice('Draft berhasil disimpan di Supabase. Langkah berikutnya: klik "Kelola artikel" pada baris paling atas → klik "Publikasikan", lalu rilis ke live web melalui Pengaturan → Pusat Rilis Website.');
+            await retry();
+          }}
         />
       )}
       {selectedArticle && (
@@ -403,7 +455,11 @@ export default function NewsAdmin() {
               article={selectedArticle}
               onEdit={() => { setEditorInitialDraft(null); setEditorArticle(selectedArticle); setSelectedArticle(null); }}
               onCloneToDraft={(art) => { setEditorInitialDraft(art); setEditorArticle(null); setSelectedArticle(null); }}
-              onChanged={async () => { setSelectedArticle(null); await retry(); }}
+              onChanged={async () => {
+                setSelectedArticle(null);
+                setWorkflowNotice('Status artikel diperbarui. Jika sudah berstatus "Siap publik", buka Pengaturan → Pusat Rilis Website untuk menayangkan ke website utama.');
+                await retry();
+              }}
             />
             {/* Read-only Footer */}
             <div
