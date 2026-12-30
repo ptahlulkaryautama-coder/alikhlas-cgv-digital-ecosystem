@@ -29,13 +29,21 @@ export default function ArticleEditor({ article = null, initialDraft = null, ini
   const seedImageUrl = seed && !seed.imagePath && /^https:\/\//i.test(seed.image || '') ? seed.image : '';
   const [form,setForm] = useState(seed ? { title:seed.title??'',slug:seed.slug??'',category:seed.category??(initialCategory||'Kegiatan'),excerpt:seed.excerpt??'',body:seed.content??seed.body??'',authorLabel:seed.author??'',visibility:seed.visibility??'Pengurus',coverImageUrl:seedImageUrl,tags:(seed.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
   const [capability,setCapability] = useState({ writes_enabled:false,test_mode_enabled:false,media_test_enabled:false,can_write:false });
+  const [expectedVersion,setExpectedVersion] = useState(article?.version ?? null);
   const [message,setMessage] = useState('');
   const [saving,setSaving] = useState(false);
   const [coverFile,setCoverFile] = useState(null);
   const [localPreview,setLocalPreview] = useState('');
   const errors = useMemo(() => validate(form),[form]);
   const canSave = capability.writes_enabled && capability.test_mode_enabled && capability.can_write && !saving && Object.keys(errors).length === 0;
-  useEffect(() => { getSupabaseBrowserClient().rpc('content_article_capabilities').then(({data}) => data && setCapability(data)); },[]);
+  useEffect(() => {
+    const client = getSupabaseBrowserClient();
+    client.rpc('content_article_capabilities').then(({data}) => data && setCapability(data));
+    if (article?.id) {
+      client.from('content_articles').select('version').eq('id', article.id).single()
+        .then(({data}) => { if (data?.version) setExpectedVersion(data.version); });
+    }
+  },[article?.id]);
   useEffect(() => () => { if (localPreview) URL.revokeObjectURL(localPreview); },[localPreview]);
   const update = (field,value) => setForm((current) => ({...current,[field]:value,...(field==='title'&&!current.slug?{slug:slugify(value)}:{})}));
 
@@ -51,25 +59,45 @@ export default function ArticleEditor({ article = null, initialDraft = null, ini
   async function save() {
     if (!canSave) return;
     setSaving(true); setMessage('Menyimpan draft...');
-    const client=getSupabaseBrowserClient();
-    const { data:saveResult,error } = await client.rpc('command_content_article', { p_action:article?'update':'create',p_idempotency_key:crypto.randomUUID(),p_article_id:article?.id??null,p_expected_version:article?.version??null,p_payload:{
-      slug:form.slug,title:form.title,excerpt:form.excerpt,body:form.body,category:form.category,
-      tags:form.tags.split(',').map((tag)=>tag.trim()).filter(Boolean).slice(0,12),cover_image_url:form.coverImageUrl,
-      author_label:form.authorLabel,visibility:form.visibility,
-    }});
-    if (error) { setMessage(`Draft belum tersimpan: ${formatSupabaseError(error)}`); setSaving(false); return; }
-    if(coverFile){
-      if(!capability.media_test_enabled){setMessage('Draft tersimpan, tetapi upload foto masih terkunci.');setSaving(false);return;}
-      const {data:userData}=await client.auth.getUser();
-      if(!userData.user){setMessage('Draft tersimpan, tetapi sesi upload tidak ditemukan. Silakan login ulang.');setSaving(false);return;}
-      const extension=coverFile.type==='image/jpeg'?'jpg':coverFile.type.split('/')[1];
-      const objectPath=`${userData.user.id}/${crypto.randomUUID()}.${extension}`;
-      const uploaded=await client.storage.from('content-article-test-media').upload(objectPath,coverFile,{contentType:coverFile.type,upsert:false});
-      if(uploaded.error){setMessage(`Draft tersimpan, tetapi foto gagal diunggah: ${formatSupabaseError(uploaded.error)}`);setSaving(false);return;}
-      const attached=await client.rpc('attach_content_article_test_media',{p_article_id:saveResult.id,p_expected_version:saveResult.version,p_object_path:objectPath,p_idempotency_key:crypto.randomUUID()});
-      if(attached.error){await client.storage.from('content-article-test-media').remove([objectPath]);setMessage(`Draft tersimpan, tetapi foto gagal ditautkan: ${formatSupabaseError(attached.error)}`);setSaving(false);return;}
+    try {
+      const client=getSupabaseBrowserClient();
+      const { data:saveResult,error } = await client.rpc('command_content_article', { p_action:article?'update':'create',p_idempotency_key:crypto.randomUUID(),p_article_id:article?.id??null,p_expected_version:expectedVersion??article?.version??null,p_payload:{
+        slug:form.slug,title:form.title,excerpt:form.excerpt,body:form.body,category:form.category,
+        tags:form.tags.split(',').map((tag)=>tag.trim()).filter(Boolean).slice(0,12),cover_image_url:form.coverImageUrl,
+        author_label:form.authorLabel,visibility:form.visibility,
+      }});
+      if (error) {
+        const friendly = formatSupabaseError(error);
+        if (article?.id && /sudah berubah|version|stale/i.test(friendly)) {
+          const { data:latest } = await client.from('content_articles').select('version').eq('id', article.id).single();
+          if (latest?.version) {
+            setExpectedVersion(latest.version);
+            setMessage('Versi draft di server lebih baru dan sudah disinkronkan otomatis. Klik "Simpan Draft" sekali lagi untuk menyimpan perubahan Anda.');
+            setSaving(false);
+            return;
+          }
+        }
+        setMessage(`Draft belum tersimpan: ${friendly}`);
+        setSaving(false);
+        return;
+      }
+      if (saveResult?.version) setExpectedVersion(saveResult.version);
+      if(coverFile){
+        if(!capability.media_test_enabled){setMessage('Draft tersimpan, tetapi upload foto masih terkunci.');await onSaved();setSaving(false);return;}
+        const {data:userData}=await client.auth.getUser();
+        if(!userData.user){setMessage('Draft tersimpan, tetapi sesi upload tidak ditemukan. Silakan login ulang.');await onSaved();setSaving(false);return;}
+        const extension=coverFile.type==='image/jpeg'?'jpg':coverFile.type.split('/')[1];
+        const objectPath=`${userData.user.id}/${crypto.randomUUID()}.${extension}`;
+        const uploaded=await client.storage.from('content-article-test-media').upload(objectPath,coverFile,{contentType:coverFile.type,upsert:false});
+        if(uploaded.error){setMessage(`Draft tersimpan, tetapi foto gagal diunggah: ${formatSupabaseError(uploaded.error)}`);await onSaved();setSaving(false);return;}
+        const attached=await client.rpc('attach_content_article_test_media',{p_article_id:saveResult.id,p_expected_version:saveResult.version,p_object_path:objectPath,p_idempotency_key:crypto.randomUUID()});
+        if(attached.error){await client.storage.from('content-article-test-media').remove([objectPath]);setMessage(`Draft tersimpan, tetapi foto gagal ditautkan: ${formatSupabaseError(attached.error)}`);await onSaved();setSaving(false);return;}
+      }
+      await onSaved(); onClose();
+    } catch (err) {
+      setMessage(`Draft belum tersimpan: ${formatSupabaseError(err)}`);
+      setSaving(false);
     }
-    await onSaved(); onClose();
   }
 
   const previewImage=localPreview||article?.image||form.coverImageUrl;

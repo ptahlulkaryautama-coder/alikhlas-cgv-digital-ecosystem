@@ -44,7 +44,7 @@ export default function NewsTable({ articles, onReviewArticle }) {
           <div className="editorial-row-top"><span className="editorial-category">{article.category||'Umum'}</span><span className={`status-badge ${statusClass(article.status)}`}>{article.status||'Draft'}</span></div>
           <h3>{article.title}</h3>
           <p>{article.excerpt||'Belum ada ringkasan artikel.'}</p>
-          <div className="editorial-meta"><span>{article.author||'Tim Redaksi'}</span><i aria-hidden="true"/><span>{article.date||'Belum terbit'}</span><i aria-hidden="true"/><span>{article.visibility||'Pengurus'}</span><i aria-hidden="true"/><span>{article.source === 'supabase' ? 'Supabase' : 'Portal Live'}</span></div>
+          <div className="editorial-meta"><span>{article.author||'Tim Redaksi'}</span><i aria-hidden="true"/><span>{article.date||'Belum terbit'}</span><i aria-hidden="true"/><span>{article.visibility||'Pengurus'}</span><i aria-hidden="true"/><span>{article.source === 'supabase' ? (article.environment === 'production' ? 'Supabase · Live' : 'Supabase · Draft/Uji') : 'Portal Live'}</span></div>
         </div>
         <button className="editorial-review-button" type="button" onClick={()=>onReviewArticle(article)}><span>Kelola artikel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </article>)}

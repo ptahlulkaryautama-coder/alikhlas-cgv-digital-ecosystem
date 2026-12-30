@@ -44,8 +44,8 @@
 .article-editor-header h2 { margin: 3px 0 4px; color: #102f22; font-size: 24px; }
 .article-editor-header p { margin: 0; color: #667b70; font-size: 12px; }
 .article-editor-close { width: 44px; height: 44px; border: 1px solid rgba(20,72,47,.12); border-radius: 12px; background: #fff; color: #294638; font-size: 24px; cursor: pointer; }
-.article-editor-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(320px,.85fr); }
-.article-editor-form { display: grid; gap: 16px; padding: 24px; border-right: 1px solid rgba(20,72,47,.1); }
+.article-editor-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(320px,.85fr); align-items: start; }
+.article-editor-form { display: grid; gap: 16px; padding: 24px; border-right: 1px solid rgba(20,72,47,.1); align-content: start; }
 .article-editor-form label { display: flex; flex-direction: column; gap: 7px; color: #526b5e; font-size: 11px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
 .article-editor-form label > span { align-self: flex-end; margin-top: -22px; color: #87978f; font-size: 10px; font-weight: 600; }
 .article-editor-form input,.article-editor-form select,.article-editor-form textarea { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #cbd8d0; border-radius: 11px; background: #fff; color: #203c2d; font: 400 14px/1.55 var(--db-font-body); text-transform: none; resize: vertical; }
@@ -53,7 +53,7 @@
 .article-editor-form small { color: #a23d2d; font-size: 11px; font-weight: 650; letter-spacing: 0; text-transform: none; }
 .article-body-input { min-height: 230px; }
 .article-form-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.article-editor-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px; }
+.article-editor-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding-top: 4px; }
 .article-editor-message,.article-editor-lock { margin: 0; padding: 11px 13px; border-radius: 10px; background: #fff8e8; color: #735a0b; font-size: 12px; }
 .article-live-preview { min-width: 0; padding: 28px; background: linear-gradient(145deg,#f5f1e8,#fffefa); }
 .article-live-preview img { width: 100%; aspect-ratio: 16/9; margin-bottom: 18px; border-radius: 14px; object-fit: cover; }
