@@ -38,6 +38,7 @@ import PageLoader from './components/common/PageLoader.jsx';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt.jsx';
 import MobileBottomNav from './components/common/MobileBottomNav.jsx';
 import ScrollToTop from './components/common/ScrollToTop.jsx';
+import SeoManager from './components/common/SeoManager.jsx';
 import { registerServiceWorker } from './pwaRegister.js';
 import { ROUTE_PERMISSIONS } from './services/accessPolicy.js';
 
@@ -49,6 +50,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <SeoManager />
       <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* ── Public routes ── */}

@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Footer from '../components/website/Footer.jsx';
 import Header from '../components/website/Header.jsx';
 import Container from '../components/common/Container.jsx';
 import usePublicArticles from '../hooks/usePublicArticles.js';
+import { SITE_URL, DEFAULT_OG_IMAGE, applyDocumentSeo } from '../services/seo.js';
 import '../styles/home.css';
 import '../styles/news.css';
 
@@ -162,7 +163,19 @@ export default function PublicNewsDetail() {
 
   const article = useMemo(() => {
     return publicArticles.find((item) => item.slug === slug) ?? null;
-  }, [slug]);
+  }, [slug, publicArticles]);
+
+  useEffect(() => {
+    if (!article) return;
+    applyDocumentSeo({
+      title: article.seoTitle || `${article.title} — Masjid Al Ikhlas CGV`,
+      description: article.seoDescription || article.excerpt || '',
+      canonical: `${SITE_URL}/kabar/${article.slug}`,
+      robots: 'index, follow',
+      ogType: 'article',
+      image: DEFAULT_OG_IMAGE,
+    });
+  }, [article]);
 
   const relatedArticles = useMemo(() => {
     if (!article) return [];

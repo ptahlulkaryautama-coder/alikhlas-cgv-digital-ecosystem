@@ -45,14 +45,21 @@ export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(EMPTY_AUTH);
   const [isLoading, setIsLoading] = useState(true);
   const requestId = useRef(0);
+  const activeUserIdRef = useRef(null);
 
-  const applySession = useCallback(async (session) => {
+  const applySession = useCallback(async (session, { silent = false } = {}) => {
     const currentRequest = ++requestId.current;
-    setIsLoading(true);
+    const isSameAuthenticatedUser = Boolean(
+      session?.user?.id && activeUserIdRef.current === session.user.id,
+    );
+    if (!(silent && isSameAuthenticatedUser)) {
+      setIsLoading(true);
+    }
     const nextAuth = isSupabaseConfigured()
       ? await loadUserAccess(getSupabaseBrowserClient(), session)
       : { ...EMPTY_AUTH, accessError: 'Konfigurasi login belum tersedia.' };
     if (currentRequest === requestId.current) {
+      activeUserIdRef.current = nextAuth.isAuthenticated ? (nextAuth.user?.id ?? null) : null;
       setAuth(nextAuth);
       setIsLoading(false);
     }
@@ -61,14 +68,23 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
+      activeUserIdRef.current = null;
       setAuth({ ...EMPTY_AUTH, accessError: 'Konfigurasi login belum tersedia.' });
       setIsLoading(false);
       return undefined;
     }
     const client = getSupabaseBrowserClient();
     void client.auth.getSession().then(({ data }) => applySession(data.session));
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      window.setTimeout(() => void applySession(session), 0);
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        window.setTimeout(() => void applySession(null, { silent: false }), 0);
+        return;
+      }
+      const isBackgroundRefresh =
+        event === 'TOKEN_REFRESHED' ||
+        event === 'INITIAL_SESSION' ||
+        (event === 'SIGNED_IN' && Boolean(session?.user?.id && activeUserIdRef.current === session.user.id));
+      window.setTimeout(() => void applySession(session, { silent: isBackgroundRefresh }), 0);
     });
     return () => listener.subscription.unsubscribe();
   }, [applySession]);
