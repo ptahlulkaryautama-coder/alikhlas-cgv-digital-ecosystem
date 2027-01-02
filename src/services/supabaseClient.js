@@ -43,6 +43,21 @@ export function formatSupabaseError(error, fallback = 'Aksi belum berhasil. Coba
   const raw = String(error?.message ?? error ?? '').trim();
   if (!raw) return fallback;
   const message = raw.toLowerCase();
+  if (message.includes('article_not_release_ready') || message.includes('program_not_release_ready') || message.includes('agenda_not_release_ready')) {
+    return 'Konten belum siap dirilis ke website. Pastikan status "Siap publik" dan Akses "Publik" (atau jalankan migration perbaikan Pusat Rilis di Supabase).';
+  }
+  if (message.includes('article_public_media_required')) {
+    return 'Foto sampul belum tersalin ke bucket publik. Coba klik "Rilis ke website" sekali lagi.';
+  }
+  if (message.includes('production_release_rate_limited')) {
+    return 'Terlalu banyak percobaan rilis dalam 15 menit terakhir. Tunggu sebentar lalu coba lagi.';
+  }
+  if (message.includes('production_release_disabled')) {
+    return 'Pusat Rilis Website sedang dikunci aman. Aktifkan switch rilis di Supabase saat siap menayangkan konten.';
+  }
+  if (message.includes('production_release_forbidden')) {
+    return 'Akun ini belum punya otoritas untuk merilis konten ke website (izin content:release).';
+  }
   if (message.includes('permission denied') || message.includes('forbidden') || message.includes('not authorized')) {
     return 'Akun ini belum punya otoritas untuk aksi tersebut, atau migration permission terbaru belum dijalankan.';
   }

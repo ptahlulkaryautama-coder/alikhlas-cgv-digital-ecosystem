@@ -19,8 +19,9 @@ export default function ContentProductionReleasePanel() {
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
+  const [itemNotice, setItemNotice] = useState({ key: '', text: '', tone: 'info' });
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ preserveMessage = false } = {}) => {
     if (!mayManage) return;
 
     const client = getSupabaseBrowserClient();
@@ -36,7 +37,7 @@ export default function ContentProductionReleasePanel() {
 
     setEnabled(Boolean(capability.data?.release_enabled));
     setItems(list.data ?? []);
-    setMessage('');
+    if (!preserveMessage) setMessage('');
   }, [mayManage]);
 
   useEffect(() => {
@@ -45,11 +46,13 @@ export default function ContentProductionReleasePanel() {
 
   if (!mayManage) return null;
 
-  async function promoteMedia(item) {
+  async function promoteMedia(item, key) {
     if (!item.media_blocked) return;
     if (!item.media_source_path || !item.media_public_path) throw new Error('Jalur foto belum lengkap. Coba simpan ulang artikel.');
 
-    setMessage('Menyiapkan foto artikel agar bisa tampil di website publik…');
+    const text = 'Menyiapkan foto artikel agar bisa tampil di website publik…';
+    setMessage(text);
+    setItemNotice({ key, text, tone: 'info' });
     const client = getSupabaseBrowserClient();
     const signed = await client.storage.from('content-article-test-media').createSignedUrl(item.media_source_path, 120);
     if (signed.error) throw signed.error;
@@ -71,10 +74,12 @@ export default function ContentProductionReleasePanel() {
 
     const key = `${item.entity_type}:${item.source_test_id}`;
     setBusy(key);
-    setMessage('Membuat salinan production…');
+    const progressText = 'Menyiapkan salinan production…';
+    setMessage(progressText);
+    setItemNotice({ key, text: progressText, tone: 'info' });
 
     try {
-      await promoteMedia(item);
+      await promoteMedia(item, key);
       const { error } = await getSupabaseBrowserClient().rpc('release_content_to_production', {
         p_entity_type: item.entity_type,
         p_source_test_id: item.source_test_id,
@@ -83,10 +88,15 @@ export default function ContentProductionReleasePanel() {
       });
 
       if (error) throw error;
-      setMessage(`${LABEL[item.entity_type]} berhasil dirilis ke website publik.`);
-      await load();
+      const successText = `${LABEL[item.entity_type]} berhasil dirilis ke website publik.`;
+      setMessage(successText);
+      setItemNotice({ key, text: successText, tone: 'success' });
+      await load({ preserveMessage: true });
     } catch (error) {
-      setMessage(`Rilis gagal: ${formatSupabaseError(error)}`);
+      const errText = `Rilis gagal: ${formatSupabaseError(error)}`;
+      setMessage(errText);
+      setItemNotice({ key, text: errText, tone: 'error' });
+      await load({ preserveMessage: true });
     }
 
     setBusy('');
@@ -95,9 +105,12 @@ export default function ContentProductionReleasePanel() {
   async function manage(item, action) {
     if (action === 'archive' && !window.confirm(`Hapus data trial “${item.title}”? Data akan diarsipkan dan hilang dari daftar rilis.`)) return;
 
-    const key = `${action}:${item.entity_type}:${item.source_test_id}`;
+    const itemKey = `${item.entity_type}:${item.source_test_id}`;
+    const key = `${action}:${itemKey}`;
     setBusy(key);
-    setMessage(action === 'reopen' ? 'Membuka kembali data trial untuk diedit…' : 'Mengarsipkan data trial…');
+    const progressText = action === 'reopen' ? 'Membuka kembali data trial untuk diedit…' : 'Mengarsipkan data trial…';
+    setMessage(progressText);
+    setItemNotice({ key: itemKey, text: progressText, tone: 'info' });
 
     const { error } = await getSupabaseBrowserClient().rpc('manage_test_content', {
       p_entity_type: item.entity_type,
@@ -108,12 +121,16 @@ export default function ContentProductionReleasePanel() {
     });
 
     if (error) {
-      setMessage(`Tindakan gagal: ${formatSupabaseError(error)}`);
+      const errText = `Tindakan gagal: ${formatSupabaseError(error)}`;
+      setMessage(errText);
+      setItemNotice({ key: itemKey, text: errText, tone: 'error' });
     } else if (action === 'reopen') {
       window.location.assign(EDIT_PATH[item.entity_type]);
     } else {
-      setMessage('Data trial berhasil diarsipkan dari daftar rilis.');
-      await load();
+      const successText = 'Data trial berhasil diarsipkan dari daftar rilis.';
+      setMessage(successText);
+      setItemNotice({ key: '', text: '', tone: 'info' });
+      await load({ preserveMessage: true });
     }
 
     setBusy('');
@@ -154,10 +171,11 @@ export default function ContentProductionReleasePanel() {
         ) : items.map((item) => {
           const key = `${item.entity_type}:${item.source_test_id}`;
           const isBusy = Boolean(busy);
+          const hasInlineNotice = itemNotice.key === key && Boolean(itemNotice.text);
           return (
             <article className="production-release__item" key={key}>
               <div>
-                <span className="production-release__type">{LABEL[item.entity_type]}</span>
+                <span className="production-release__type">{LABEL[item.entity_type]} · Akses trial: {item.visibility}</span>
                 <h3>{item.title}</h3>
                 <p>{describeItem(item)}</p>
               </div>
@@ -172,6 +190,14 @@ export default function ContentProductionReleasePanel() {
                   {busy === key ? 'Merilis…' : item.already_released ? 'Sudah dirilis' : 'Rilis ke website'}
                 </button>
               </div>
+              {hasInlineNotice && (
+                <p
+                  className={`production-release__inline-feedback is-${itemNotice.tone}`}
+                  role={itemNotice.tone === 'error' ? 'alert' : 'status'}
+                >
+                  {itemNotice.text}
+                </p>
+              )}
             </article>
           );
         })}

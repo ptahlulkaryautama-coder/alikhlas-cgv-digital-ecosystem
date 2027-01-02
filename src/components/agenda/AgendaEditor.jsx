@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from'react';
 import{formatSupabaseError,getSupabaseBrowserClient}from'../../services/supabaseClient.js';
-const EMPTY={title:'',category:'Kegiatan',description:'',eventDate:'',eventTime:'',location:'Masjid Al Ikhlas',visibility:'Pengurus'};
+const EMPTY={title:'',category:'Kegiatan',description:'',eventDate:'',eventTime:'',location:'Masjid Al Ikhlas',visibility:'Publik'};
 function initial(agenda){return agenda?{title:agenda.nama,category:agenda.kategori,description:agenda.deskripsi,eventDate:agenda.isoDate||agenda.tanggal,eventTime:agenda.waktu,location:agenda.lokasi,visibility:agenda.visibility}:EMPTY;}
 export default function AgendaEditor({agenda,onClose,onSaved}){
  const[form,setForm]=useState(()=>initial(agenda));const[cap,setCap]=useState({writes_enabled:false,test_mode_enabled:false,can_write:false});const[busy,setBusy]=useState(false);const[msg,setMsg]=useState('');

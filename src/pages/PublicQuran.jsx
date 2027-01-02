@@ -1,8 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Container from '../components/common/Container.jsx';
 import Footer from '../components/website/Footer.jsx';
 import Header from '../components/website/Header.jsx';
+import {
+  QURAN_FONTS,
+  QURAN_PREFS_KEY,
+  QURAN_QARIS,
+  QURAN_THEMES,
+  QUICK_SURAH_SHORTCUTS,
+  buildAyahPath,
+  getQuranFont,
+  normalizeBookmarks,
+  normalizePreferences,
+  parseTargetAyah,
+  pickQariAudioUrl,
+  toArabicDigits,
+} from '../services/quranPreferences.js';
 import '../styles/home.css';
 import '../styles/quran.css';
 
@@ -101,19 +115,39 @@ function writeStorageJson(key, value) {
   }
 }
 
-function pickAudioUrl(audioMap) {
-  if (!audioMap || typeof audioMap !== 'object') return '';
-  return audioMap['05'] || audioMap['01'] || Object.values(audioMap)[0] || '';
+function copyTextFallback(text) {
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  textarea.remove();
+  return ok;
 }
 
 export default function PublicQuran() {
   const { nomor } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const surahNumber = nomor ? parseInt(nomor, 10) : null;
+  const targetAyah = useMemo(
+    () => parseTargetAyah(location.search, location.hash),
+    [location.search, location.hash]
+  );
 
   // Shared user state
+  const [prefs, setPrefs] = useState(() => normalizePreferences(readStorageJson(QURAN_PREFS_KEY, null)));
   const [lastRead, setLastRead] = useState(() => readStorageJson(LAST_READ_KEY, null));
-  const [bookmarks, setBookmarks] = useState(() => readStorageJson(BOOKMARKS_KEY, []));
+  const [bookmarks, setBookmarks] = useState(() => normalizeBookmarks(readStorageJson(BOOKMARKS_KEY, [])));
 
   // List state
   const [surahList, setSurahList] = useState(() => readStorageJson(LIST_CACHE_KEY, []));
@@ -126,11 +160,55 @@ export default function PublicQuran() {
   const [surahDetail, setSurahDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailNote, setDetailNote] = useState('');
-  const [showLatin, setShowLatin] = useState(true);
-  const [showTranslation, setShowTranslation] = useState(true);
-  const [arabicSize, setArabicSize] = useState(28);
-  const [playingKey, setPlayingKey] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [flashedAyah, setFlashedAyah] = useState(null);
+  const [copiedKey, setCopiedKey] = useState('');
+  const [playingState, setPlayingState] = useState(null);
   const audioRef = useRef(null);
+  const flashTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  const activeFont = useMemo(() => getQuranFont(prefs.fontId), [prefs.fontId]);
+  const activeQari = useMemo(
+    () => QURAN_QARIS.find((item) => item.id === prefs.qariId) ?? QURAN_QARIS[0],
+    [prefs.qariId]
+  );
+  const pageStyle = useMemo(() => ({
+    '--quran-ar-font': activeFont.family,
+    '--quran-ar-lh': String(activeFont.lineHeight),
+  }), [activeFont]);
+
+  function updatePref(patch) {
+    setPrefs((prev) => {
+      const next = normalizePreferences({ ...prev, ...patch });
+      writeStorageJson(QURAN_PREFS_KEY, next);
+      return next;
+    });
+  }
+
+  function flashAyah(ayahNumber) {
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    setFlashedAyah(ayahNumber);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlashedAyah(null);
+      flashTimerRef.current = null;
+    }, 3200);
+  }
+
+  function scrollToAyah(ayahNumber) {
+    const el = document.getElementById(`ayat-${ayahNumber}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      flashAyah(ayahNumber);
+      return true;
+    }
+    return false;
+  }
+
+  useEffect(() => () => {
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   // Load 114 surah index
   useEffect(() => {
@@ -163,7 +241,7 @@ export default function PublicQuran() {
       .catch(() => {
         if (!active) return;
         setSurahList(FALLBACK_SURAH_LIST);
-        setListStatus('Sedang offline atau API Al-Qur\'an belum terjangkau. Menampilkan surah pilihan sementara.');
+        setListStatus("Sedang offline atau API Al-Qur'an belum terjangkau. Menampilkan surah pilihan sementara.");
       })
       .finally(() => {
         if (active) setListLoading(false);
@@ -182,9 +260,11 @@ export default function PublicQuran() {
     }
     if (audioRef.current) {
       audioRef.current.pause();
-      setPlayingKey('');
+      setPlayingState(null);
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!targetAyah) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
 
     const cacheKey = `${SURAH_CACHE_PREFIX}${surahNumber}`;
     const cached = readStorageJson(cacheKey, null);
@@ -231,13 +311,30 @@ export default function PublicQuran() {
     };
   }, [surahNumber]);
 
+  // Scroll cleanly to bookmarked / last-read ayah after surah renders
+  useEffect(() => {
+    if (!surahDetail || surahDetail.nomor !== surahNumber || !targetAyah) return undefined;
+
+    let timer = null;
+    const rafId = window.requestAnimationFrame(() => {
+      if (!scrollToAyah(targetAyah)) {
+        timer = window.setTimeout(() => {
+          scrollToAyah(targetAyah);
+        }, 120);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [surahNumber, surahDetail?.nomor, targetAyah]);
+
   const filteredSurahs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const bookmarkedSurahs = new Set(bookmarks.map((b) => b.surah));
     return surahList.filter((s) => {
       if (filterPlace === 'Mekah' && s.tempatTurun !== 'Mekah') return false;
       if (filterPlace === 'Madinah' && s.tempatTurun !== 'Madinah') return false;
-      if (filterPlace === 'Bookmark' && !bookmarkedSurahs.has(s.nomor)) return false;
       if (!q) return true;
       return (
         String(s.nomor) === q ||
@@ -245,7 +342,19 @@ export default function PublicQuran() {
         (s.arti || '').toLowerCase().includes(q)
       );
     });
-  }, [surahList, search, filterPlace, bookmarks]);
+  }, [surahList, search, filterPlace]);
+
+  const filteredBookmarks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return bookmarks;
+    return bookmarks.filter((item) => (
+      String(item.surah) === q ||
+      String(item.ayah) === q ||
+      `${item.surah}:${item.ayah}`.includes(q) ||
+      (item.namaLatin || '').toLowerCase().includes(q) ||
+      (item.excerpt || '').toLowerCase().includes(q)
+    ));
+  }, [bookmarks, search]);
 
   function markLastRead(surah, ayahNumber) {
     const entry = {
@@ -258,45 +367,134 @@ export default function PublicQuran() {
     writeStorageJson(LAST_READ_KEY, entry);
   }
 
-  function toggleBookmark(surah, ayahNumber) {
+  function toggleBookmark(surah, ayah) {
+    const ayahNumber = typeof ayah === 'object' ? ayah.nomorAyat : ayah;
+    const excerpt = typeof ayah === 'object' ? String(ayah.teksIndonesia ?? '').trim().slice(0, 96) : '';
     const key = `${surah.nomor}:${ayahNumber}`;
     setBookmarks((prev) => {
       const exists = prev.some((item) => `${item.surah}:${item.ayah}` === key);
       const next = exists
         ? prev.filter((item) => `${item.surah}:${item.ayah}` !== key)
-        : [{ surah: surah.nomor, namaLatin: surah.namaLatin, ayah: ayahNumber }, ...prev];
+        : normalizeBookmarks([
+            {
+              surah: surah.nomor,
+              namaLatin: surah.namaLatin,
+              ayah: ayahNumber,
+              ...(excerpt ? { excerpt } : {}),
+              savedAt: new Date().toISOString(),
+            },
+            ...prev,
+          ]);
       writeStorageJson(BOOKMARKS_KEY, next);
       return next;
     });
   }
 
-  function toggleAudio(key, url) {
-    if (!url || !audioRef.current) return;
-    if (playingKey === key) {
+  function removeBookmark(surahNum, ayahNum) {
+    const key = `${surahNum}:${ayahNum}`;
+    setBookmarks((prev) => {
+      const next = prev.filter((item) => `${item.surah}:${item.ayah}` !== key);
+      writeStorageJson(BOOKMARKS_KEY, next);
+      return next;
+    });
+  }
+
+  function jumpToAyah(ayahNum) {
+    const parsed = Number.parseInt(String(ayahNum), 10);
+    if (!Number.isFinite(parsed) || parsed <= 0 || !surahNumber) return;
+    navigate(buildAyahPath(surahNumber, parsed), { replace: true });
+    scrollToAyah(parsed);
+  }
+
+  function stopAudio() {
+    if (audioRef.current) {
       audioRef.current.pause();
-      setPlayingKey('');
+      audioRef.current.currentTime = 0;
+    }
+    setPlayingState(null);
+  }
+
+  function toggleAudio(mode, key, url, ayahNum = null) {
+    if (!url || !audioRef.current) return;
+    if (playingState?.key === key) {
+      stopAudio();
       return;
     }
     audioRef.current.src = url;
     audioRef.current
       .play()
-      .then(() => setPlayingKey(key))
-      .catch(() => setPlayingKey(''));
+      .then(() => setPlayingState({ mode, key, ayahNum }))
+      .catch(() => setPlayingState(null));
+  }
+
+  function handleAudioEnded() {
+    if (playingState?.mode === 'ayah' && prefs.autoPlayNext && surahDetail?.ayat?.length) {
+      const nextNum = playingState.ayahNum + 1;
+      const nextAyah = surahDetail.ayat.find((item) => item.nomorAyat === nextNum);
+      const nextUrl = pickQariAudioUrl(nextAyah?.audio, prefs.qariId);
+      if (nextAyah && nextUrl && audioRef.current) {
+        audioRef.current.src = nextUrl;
+        audioRef.current
+          .play()
+          .then(() => {
+            setPlayingState({
+              mode: 'ayah',
+              key: `${surahDetail.nomor}:${nextNum}`,
+              ayahNum: nextNum,
+            });
+            scrollToAyah(nextNum);
+          })
+          .catch(() => setPlayingState(null));
+        return;
+      }
+    }
+    setPlayingState(null);
+  }
+
+  function handleQariChange(nextQariId) {
+    updatePref({ qariId: nextQariId });
+    if (playingState) stopAudio();
+  }
+
+  function buildShareText(surah, ayah) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://alikhlascgv.com';
+    return `${ayah.teksArab}\n\n"${ayah.teksIndonesia}"\n(QS. ${surah.namaLatin}: ${ayah.nomorAyat})\n\n${origin}${buildAyahPath(surah.nomor, ayah.nomorAyat)}`;
   }
 
   function buildShareUrl(surah, ayah) {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://alikhlascgv.com';
-    const text = `${ayah.teksArab}\n\n"${ayah.teksIndonesia}"\n(QS. ${surah.namaLatin}: ${ayah.nomorAyat})\n\n${origin}/quran/${surah.nomor}`;
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/?text=${encodeURIComponent(buildShareText(surah, ayah))}`;
+  }
+
+  async function handleCopyAyah(surah, ayah) {
+    const key = `${surah.nomor}:${ayah.nomorAyat}`;
+    const text = buildShareText(surah, ayah);
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } else {
+        copied = copyTextFallback(text);
+      }
+    } catch {
+      copied = copyTextFallback(text);
+    }
+    if (!copied) return;
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    setCopiedKey(key);
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedKey('');
+      copyTimerRef.current = null;
+    }, 2000);
   }
 
   // ── Surah Reader View ──
   if (surahNumber) {
-    const fullAudioUrl = pickAudioUrl(surahDetail?.audioFull);
+    const fullAudioUrl = pickQariAudioUrl(surahDetail?.audioFull, prefs.qariId);
     return (
-      <div className="quran-page">
+      <div className="quran-page" data-theme={prefs.theme} style={pageStyle}>
         <Header />
-        <audio ref={audioRef} onEnded={() => setPlayingKey('')} />
+        <audio ref={audioRef} onEnded={handleAudioEnded} />
         <main>
           <section className="quran-hero">
             <Container>
@@ -325,56 +523,167 @@ export default function PublicQuran() {
             </Container>
           </section>
 
-          <section className="quran-body">
+          <section className={`quran-body ${playingState ? 'has-mini-player' : ''}`}>
             <Container>
               <div className="quran-reader-toolbar">
-                <div className="quran-toolbar-group">
+                <div className="quran-toolbar-group quran-toolbar-compact">
                   <Link to="/quran" className="quran-tool-btn">
-                    ← Daftar Surah
+                    ← Daftar
                   </Link>
+                  {surahDetail?.ayat?.length > 0 && (
+                    <select
+                      className="quran-jump-select"
+                      aria-label="Lompat ke ayat"
+                      defaultValue=""
+                      onChange={(e) => {
+                        if (!e.target.value) return;
+                        jumpToAyah(e.target.value);
+                        e.target.value = '';
+                      }}
+                    >
+                      <option value="">Lompat Ayat</option>
+                      {surahDetail.ayat.map((ayah) => (
+                        <option key={ayah.nomorAyat} value={ayah.nomorAyat}>
+                          Ayat {ayah.nomorAyat}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                <div className="quran-toolbar-group quran-toolbar-compact">
                   {fullAudioUrl && (
                     <button
                       type="button"
-                      className={`quran-tool-btn ${playingKey === 'full' ? 'is-active' : ''}`}
-                      onClick={() => toggleAudio('full', fullAudioUrl)}
+                      className={`quran-tool-btn ${playingState?.mode === 'full' ? 'is-active' : ''}`}
+                      onClick={() => toggleAudio('full', 'full', fullAudioUrl)}
                     >
-                      {playingKey === 'full' ? '⏸ Jeda Surah' : '▶ Putar Surah'}
+                      {playingState?.mode === 'full' ? '⏸ Jeda' : '▶ Surah'}
                     </button>
                   )}
-                </div>
-                <div className="quran-toolbar-group">
                   <button
                     type="button"
-                    className={`quran-tool-btn ${showLatin ? 'is-active' : ''}`}
-                    onClick={() => setShowLatin((v) => !v)}
+                    className={`quran-tool-btn ${settingsOpen ? 'is-active' : ''}`}
+                    aria-expanded={settingsOpen}
+                    aria-controls="quran-settings-panel"
+                    onClick={() => setSettingsOpen((v) => !v)}
                   >
-                    Latin
-                  </button>
-                  <button
-                    type="button"
-                    className={`quran-tool-btn ${showTranslation ? 'is-active' : ''}`}
-                    onClick={() => setShowTranslation((v) => !v)}
-                  >
-                    Terjemah
-                  </button>
-                  <button
-                    type="button"
-                    className="quran-tool-btn"
-                    onClick={() => setArabicSize((s) => Math.max(20, s - 3))}
-                    aria-label="Perkecil huruf Arab"
-                  >
-                    A-
-                  </button>
-                  <button
-                    type="button"
-                    className="quran-tool-btn"
-                    onClick={() => setArabicSize((s) => Math.min(44, s + 3))}
-                    aria-label="Perbesar huruf Arab"
-                  >
-                    A+
+                    Aa Tampilan
                   </button>
                 </div>
               </div>
+
+              {settingsOpen && (
+                <section id="quran-settings-panel" className="quran-settings-panel" aria-label="Pengaturan baca Al-Qur'an">
+                  <div className="quran-settings-block">
+                    <span className="quran-settings-label">Jenis Huruf Arab</span>
+                    <div className="quran-font-grid">
+                      {QURAN_FONTS.map((font) => (
+                        <button
+                          key={font.id}
+                          type="button"
+                          className={`quran-font-option ${prefs.fontId === font.id ? 'is-active' : ''}`}
+                          onClick={() => updatePref({ fontId: font.id })}
+                        >
+                          <span className="quran-font-sample" style={{ fontFamily: font.family }}>
+                            بِسْمِ اللّٰهِ
+                          </span>
+                          <strong>{font.label}</strong>
+                          <small>{font.desc}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="quran-settings-row">
+                    <div className="quran-settings-block">
+                      <span className="quran-settings-label">Ukuran Huruf</span>
+                      <div className="quran-size-control">
+                        <button
+                          type="button"
+                          className="quran-tool-btn"
+                          onClick={() => updatePref({ arabicSize: prefs.arabicSize - 2 })}
+                          aria-label="Perkecil huruf Arab"
+                        >
+                          A-
+                        </button>
+                        <span className="quran-size-value">{prefs.arabicSize}px</span>
+                        <button
+                          type="button"
+                          className="quran-tool-btn"
+                          onClick={() => updatePref({ arabicSize: prefs.arabicSize + 2 })}
+                          aria-label="Perbesar huruf Arab"
+                        >
+                          A+
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="quran-settings-block">
+                      <span className="quran-settings-label">Tema Baca</span>
+                      <div className="quran-theme-group">
+                        {QURAN_THEMES.map((theme) => (
+                          <button
+                            key={theme.id}
+                            type="button"
+                            className={`quran-tool-btn ${prefs.theme === theme.id ? 'is-active' : ''}`}
+                            onClick={() => updatePref({ theme: theme.id })}
+                          >
+                            {theme.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="quran-settings-row">
+                    <div className="quran-settings-block">
+                      <span className="quran-settings-label">Teks Pendamping</span>
+                      <div className="quran-theme-group">
+                        <button
+                          type="button"
+                          className={`quran-tool-btn ${prefs.showLatin ? 'is-active' : ''}`}
+                          onClick={() => updatePref({ showLatin: !prefs.showLatin })}
+                        >
+                          Latin {prefs.showLatin ? 'ON' : 'OFF'}
+                        </button>
+                        <button
+                          type="button"
+                          className={`quran-tool-btn ${prefs.showTranslation ? 'is-active' : ''}`}
+                          onClick={() => updatePref({ showTranslation: !prefs.showTranslation })}
+                        >
+                          Terjemah {prefs.showTranslation ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="quran-settings-block">
+                      <span className="quran-settings-label">Qari Murottal</span>
+                      <div className="quran-qari-row">
+                        <select
+                          className="quran-jump-select quran-qari-select"
+                          aria-label="Pilih Qari Murottal"
+                          value={prefs.qariId}
+                          onChange={(e) => handleQariChange(e.target.value)}
+                        >
+                          {QURAN_QARIS.map((qari) => (
+                            <option key={qari.id} value={qari.id}>
+                              {qari.label}
+                            </option>
+                          ))}
+                        </select>
+                        <label className="quran-autoplay-toggle">
+                          <input
+                            type="checkbox"
+                            checked={prefs.autoPlayNext}
+                            onChange={(e) => updatePref({ autoPlayNext: e.target.checked })}
+                          />
+                          <span>Auto-lanjut ayat</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
 
               {detailNote && <div className="quran-status-note">{detailNote}</div>}
 
@@ -403,13 +712,16 @@ export default function PublicQuran() {
                       const isBookmarked = bookmarks.some(
                         (b) => b.surah === surahDetail.nomor && b.ayah === ayah.nomorAyat
                       );
-                      const ayahAudioUrl = pickAudioUrl(ayah.audio);
+                      const isFlashed = flashedAyah === ayah.nomorAyat;
+                      const isPlayingAyah =
+                        playingState?.mode === 'ayah' && playingState.ayahNum === ayah.nomorAyat;
+                      const ayahAudioUrl = pickQariAudioUrl(ayah.audio, prefs.qariId);
 
                       return (
                         <article
                           key={ayah.nomorAyat}
                           id={`ayat-${ayah.nomorAyat}`}
-                          className={`quran-ayah-card ${isLastRead ? 'is-highlighted' : ''}`}
+                          className={`quran-ayah-card ${isLastRead ? 'is-highlighted' : ''} ${isFlashed ? 'is-target-flash' : ''} ${isPlayingAyah ? 'is-playing' : ''}`}
                         >
                           <div className="quran-ayah-top">
                             <span className="quran-ayah-num">{ayah.nomorAyat}</span>
@@ -417,10 +729,10 @@ export default function PublicQuran() {
                               {ayahAudioUrl && (
                                 <button
                                   type="button"
-                                  className={`quran-ayah-btn ${playingKey === ayahKey ? 'is-active' : ''}`}
-                                  onClick={() => toggleAudio(ayahKey, ayahAudioUrl)}
+                                  className={`quran-ayah-btn ${isPlayingAyah ? 'is-active' : ''}`}
+                                  onClick={() => toggleAudio('ayah', ayahKey, ayahAudioUrl, ayah.nomorAyat)}
                                 >
-                                  {playingKey === ayahKey ? '⏸' : '▶'} Audio
+                                  {isPlayingAyah ? '⏸' : '▶'} Audio
                                 </button>
                               )}
                               <button
@@ -433,9 +745,16 @@ export default function PublicQuran() {
                               <button
                                 type="button"
                                 className={`quran-ayah-btn ${isBookmarked ? 'is-active' : ''}`}
-                                onClick={() => toggleBookmark(surahDetail, ayah.nomorAyat)}
+                                onClick={() => toggleBookmark(surahDetail, ayah)}
                               >
                                 {isBookmarked ? '★ Tersimpan' : '☆ Simpan'}
+                              </button>
+                              <button
+                                type="button"
+                                className={`quran-ayah-btn ${copiedKey === ayahKey ? 'is-active' : ''}`}
+                                onClick={() => handleCopyAyah(surahDetail, ayah)}
+                              >
+                                {copiedKey === ayahKey ? '✓ Tersalin' : 'Salin'}
                               </button>
                               <a
                                 href={buildShareUrl(surahDetail, ayah)}
@@ -448,13 +767,16 @@ export default function PublicQuran() {
                             </div>
                           </div>
 
-                          <p className="quran-ayah-ar" style={{ fontSize: `${arabicSize}px` }}>
+                          <p className="quran-ayah-ar" style={{ fontSize: `${prefs.arabicSize}px` }}>
                             {ayah.teksArab}
+                            <span className="quran-ayah-end" aria-hidden="true">
+                              {' '}۝{toArabicDigits(ayah.nomorAyat)}
+                            </span>
                           </p>
-                          {showLatin && ayah.teksLatin && (
+                          {prefs.showLatin && ayah.teksLatin && (
                             <p className="quran-ayah-latin">{ayah.teksLatin}</p>
                           )}
-                          {showTranslation && (
+                          {prefs.showTranslation && (
                             <p className="quran-ayah-id">{ayah.teksIndonesia}</p>
                           )}
                         </article>
@@ -478,6 +800,21 @@ export default function PublicQuran() {
               )}
             </Container>
           </section>
+
+          {playingState && surahDetail && (
+            <div className="quran-mini-player" role="status" aria-live="polite">
+              <div className="quran-mini-meta">
+                <strong>
+                  {surahDetail.namaLatin}
+                  {playingState.mode === 'ayah' ? ` · Ayat ${playingState.ayahNum}` : ' · Surah Penuh'}
+                </strong>
+                <span>{activeQari.label}</span>
+              </div>
+              <button type="button" className="quran-mini-stop" onClick={stopAudio}>
+                ⏸ Hentikan
+              </button>
+            </div>
+          )}
         </main>
         <Footer />
       </div>
@@ -486,7 +823,7 @@ export default function PublicQuran() {
 
   // ── Surah Directory View ──
   return (
-    <div className="quran-page">
+    <div className="quran-page" data-theme={prefs.theme} style={pageStyle}>
       <Header />
       <main>
         <section className="quran-hero">
@@ -496,7 +833,7 @@ export default function PublicQuran() {
                 <div className="quran-hero-kicker">Al-Qur&apos;an Digital · Masjid Al Ikhlas CGV</div>
                 <h1>Al-Qur&apos;an &amp; Terjemah</h1>
                 <p>
-                  114 surah lengkap teks Arab, latin, terjemah Kemenag RI, audio murottal, dan penanda baca otomatis.
+                  114 surah lengkap pilihan font Utsmani, terjemah Kemenag RI, audio 5 qari, dan bookmark ayat akurat.
                 </p>
               </div>
             </div>
@@ -532,7 +869,7 @@ export default function PublicQuran() {
         <section className="quran-body">
           <Container>
             {lastRead && (
-              <Link to={`/quran/${lastRead.surah}`} className="quran-last-read">
+              <Link to={buildAyahPath(lastRead.surah, lastRead.ayah)} className="quran-last-read">
                 <div>
                   <div className="quran-last-read-label">Terakhir Dibaca</div>
                   <div className="quran-last-read-title">
@@ -543,31 +880,89 @@ export default function PublicQuran() {
               </Link>
             )}
 
-            {listStatus && <div className="quran-status-note">{listStatus}</div>}
-
-            {listLoading && !surahList.length ? (
-              <div className="quran-empty">Memuat daftar 114 surah...</div>
-            ) : filteredSurahs.length === 0 ? (
-              <div className="quran-empty">
-                {filterPlace === 'Bookmark'
-                  ? 'Belum ada ayat yang disimpan. Buka sebuah surah lalu tekan "Simpan".'
-                  : 'Surah tidak ditemukan. Coba kata kunci atau nomor lain.'}
-              </div>
-            ) : (
-              <div className="quran-surah-grid">
-                {filteredSurahs.map((s) => (
-                  <Link key={s.nomor} to={`/quran/${s.nomor}`} className="quran-surah-card">
-                    <span className="quran-num-badge">{s.nomor}</span>
-                    <div className="quran-surah-meta">
-                      <div className="quran-surah-name">{s.namaLatin}</div>
-                      <div className="quran-surah-sub">
-                        {s.arti} · {s.tempatTurun} · {s.jumlahAyat} ayat
-                      </div>
-                    </div>
-                    <span className="quran-surah-ar" lang="ar">{s.nama}</span>
+            <div className="quran-shortcuts" aria-label="Pintasan surah pilihan harian">
+              <span className="quran-shortcuts-label">Surah Pilihan:</span>
+              <div className="quran-shortcuts-row">
+                {QUICK_SURAH_SHORTCUTS.map((item) => (
+                  <Link
+                    key={item.label}
+                    to={buildAyahPath(item.surah, item.ayah)}
+                    className="quran-shortcut-chip"
+                  >
+                    {item.label}
                   </Link>
                 ))}
               </div>
+            </div>
+
+            {filterPlace === 'Bookmark' ? (
+              filteredBookmarks.length === 0 ? (
+                <div className="quran-empty">
+                  {bookmarks.length === 0
+                    ? 'Belum ada ayat yang disimpan. Buka sebuah surah lalu tekan "Simpan".'
+                    : 'Tidak ada bookmark yang cocok dengan kata kunci pencarian.'}
+                </div>
+              ) : (
+                <div className="quran-bookmark-list">
+                  {filteredBookmarks.map((item) => (
+                    <article key={`${item.surah}:${item.ayah}`} className="quran-bookmark-card">
+                      <Link to={buildAyahPath(item.surah, item.ayah)} className="quran-bookmark-main">
+                        <span className="quran-num-badge quran-bookmark-badge">
+                          {item.surah}:{item.ayah}
+                        </span>
+                        <div className="quran-surah-meta">
+                          <div className="quran-surah-name">
+                            QS. {item.namaLatin} · Ayat {item.ayah}
+                          </div>
+                          {item.excerpt && (
+                            <p className="quran-bookmark-excerpt">{item.excerpt}…</p>
+                          )}
+                        </div>
+                      </Link>
+                      <div className="quran-bookmark-actions">
+                        <Link to={buildAyahPath(item.surah, item.ayah)} className="quran-tool-btn is-active">
+                          Buka Ayat →
+                        </Link>
+                        <button
+                          type="button"
+                          className="quran-ayah-btn"
+                          onClick={() => removeBookmark(item.surah, item.ayah)}
+                          aria-label={`Hapus bookmark ${item.namaLatin} ayat ${item.ayah}`}
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )
+            ) : (
+              <>
+                {listStatus && <div className="quran-status-note">{listStatus}</div>}
+
+                {listLoading && !surahList.length ? (
+                  <div className="quran-empty">Memuat daftar 114 surah...</div>
+                ) : filteredSurahs.length === 0 ? (
+                  <div className="quran-empty">
+                    Surah tidak ditemukan. Coba kata kunci atau nomor lain.
+                  </div>
+                ) : (
+                  <div className="quran-surah-grid">
+                    {filteredSurahs.map((s) => (
+                      <Link key={s.nomor} to={`/quran/${s.nomor}`} className="quran-surah-card">
+                        <span className="quran-num-badge">{s.nomor}</span>
+                        <div className="quran-surah-meta">
+                          <div className="quran-surah-name">{s.namaLatin}</div>
+                          <div className="quran-surah-sub">
+                            {s.arti} · {s.tempatTurun} · {s.jumlahAyat} ayat
+                          </div>
+                        </div>
+                        <span className="quran-surah-ar" lang="ar">{s.nama}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
           </Container>
         </section>

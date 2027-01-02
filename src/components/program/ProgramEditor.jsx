@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from'react';
 import{formatSupabaseError,getSupabaseBrowserClient}from'../../services/supabaseClient.js';
-const EMPTY={title:'',category:'Kajian',pillar:'Ilmu',description:'',scheduleDay:'',scheduleTime:'',location:'Masjid Al Ikhlas',speakerLabel:'',posterUrl:'',visibility:'Pengurus'};
+const EMPTY={title:'',category:'Kajian',pillar:'Ilmu',description:'',scheduleDay:'',scheduleTime:'',location:'Masjid Al Ikhlas',speakerLabel:'',posterUrl:'',visibility:'Publik'};
 function initial(program){return program?{title:program.nama,category:program.kategori,pillar:program.pilar,description:program.deskripsi,scheduleDay:program.hari,scheduleTime:program.waktu,location:program.lokasi,speakerLabel:program.pemateri,posterUrl:program.poster,visibility:program.visibility}:EMPTY;}
 export default function ProgramEditor({program,onClose,onSaved}){
  const[form,setForm]=useState(()=>initial(program));const[cap,setCap]=useState({writes_enabled:false,test_mode_enabled:false,can_write:false});const[busy,setBusy]=useState(false);const[msg,setMsg]=useState('');

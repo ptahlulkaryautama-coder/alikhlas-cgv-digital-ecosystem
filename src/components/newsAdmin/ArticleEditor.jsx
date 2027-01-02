@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatSupabaseError, getSupabaseBrowserClient } from '../../services/supabaseClient.js';
 
-const EMPTY = { title:'',slug:'',category:'Kegiatan',excerpt:'',body:'',authorLabel:'',visibility:'Pengurus',coverImageUrl:'',tags:'' };
+const EMPTY = { title:'',slug:'',category:'Kegiatan',excerpt:'',body:'',authorLabel:'',visibility:'Publik',coverImageUrl:'',tags:'' };
 const CATEGORY_PRESETS = ['Poster', 'Renungan', 'Hikmah', 'Ramadhan', 'Kajian', 'Kegiatan', 'TPQ', 'Sosial'];
 const STARTER_TEMPLATES = {
   Poster: {
@@ -27,7 +27,7 @@ function validate(form) {
 export default function ArticleEditor({ article = null, initialDraft = null, initialCategory = 'Kegiatan', onClose, onSaved }) {
   const seed = article || initialDraft;
   const seedImageUrl = seed && !seed.imagePath && /^https:\/\//i.test(seed.image || '') ? seed.image : '';
-  const [form,setForm] = useState(seed ? { title:seed.title??'',slug:seed.slug??'',category:seed.category??(initialCategory||'Kegiatan'),excerpt:seed.excerpt??'',body:seed.content??seed.body??'',authorLabel:seed.author??'',visibility:seed.visibility??'Pengurus',coverImageUrl:seedImageUrl,tags:(seed.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
+  const [form,setForm] = useState(seed ? { title:seed.title??'',slug:seed.slug??'',category:seed.category??(initialCategory||'Kegiatan'),excerpt:seed.excerpt??'',body:seed.content??seed.body??'',authorLabel:seed.author??'',visibility:seed.visibility??'Publik',coverImageUrl:seedImageUrl,tags:(seed.tags??[]).join(', ') } : { ...EMPTY, category: initialCategory || 'Kegiatan' });
   const [capability,setCapability] = useState({ writes_enabled:false,test_mode_enabled:false,media_test_enabled:false,can_write:false });
   const [expectedVersion,setExpectedVersion] = useState(article?.version ?? null);
   const [message,setMessage] = useState('');
